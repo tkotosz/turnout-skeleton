@@ -31,12 +31,12 @@ interface gets the container's entry for that type, and any other parameter its 
 
 ## Adding a route
 
-1. Write the route as a class, beside the code it uses (`src/Users/ShowUser.php`). What it needs
-   comes in through its constructor. `__invoke()` returns its flow: the route
-   (`Route::get('/users/{name}')`), then its steps.
+1. Write the route as a class, beside the code it uses (`src/Users/ShowUser.php`). `__invoke()`
+   returns its flow: the route (`Route::get('/users/{name}')`), then its steps named by class
+   (`->pipe(FindUser::class)`).
 2. Write the steps it needs, each a small class taking a value and returning the next one, or a
-   domain error.
-3. Add the route to `src/Api.php`: a constructor parameter, and a line in `choose`.
+   domain error. What a step needs comes in through its constructor: the container makes it.
+3. Name the route in `src/Api.php`, in `choose`.
 4. Answer the domain errors it can give: a `->pipeError(...)` in `src/Api.php`, or in the route
    when only that route gives them. PHPStan names any error left.
 

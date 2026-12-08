@@ -11,18 +11,14 @@ use Turnout\Pipeline\BrokenPipe;
 use Turnout\Pipeline\NotAccepted;
 use Turnout\Pipeline\Pipeline;
 
-/** GET /hello/{name}: a greeting for the name in the path. It makes its pipeline (`__invoke()`); the application lists it. */
+/** GET /hello/{name}: a greeting for the name in the path. It makes its pipeline (`__invoke()`), its steps named by class; the application names it. */
 final readonly class SayHello
 {
-    public function __construct(private Greet $greet)
-    {
-    }
-
     /** @return Pipeline<ServerRequestInterface, ResponseInterface, NotAccepted|BrokenPipe> */
     public function __invoke(): Pipeline
     {
         return Pipeline::for(ServerRequestInterface::class, 'Say hello')
             ->pipe(Route::get('/hello/{name}'))
-            ->pipe($this->greet);
+            ->pipe(Greet::class);
     }
 }
