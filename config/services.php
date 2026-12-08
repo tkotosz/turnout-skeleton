@@ -13,7 +13,8 @@ return [
     // the application the kernel runs
     Application::class => Api::class,
 
-    // every request's run kept, to replay in the viewer (vendor/bin/turnout view): its values left
-    // out, 200 at most, the oldest removed first; Keep::Failures keeps the runs where something broke
-    Traces::class => static fn (): Traces => new Traces(dirname(__DIR__) . '/var/traces', Keep::Every),
+    // every request's run kept, to replay in the viewer (vendor/bin/turnout view), its values
+    // with secrets masked (fine in development; in production, Keep::Failures and no values), 200
+    // at most, the oldest removed first; files given relative to the project
+    Traces::class => static fn (): Traces => new Traces(dirname(__DIR__) . '/var/traces', Keep::Every, values: true, root: dirname(__DIR__)),
 ];
