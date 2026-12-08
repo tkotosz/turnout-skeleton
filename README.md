@@ -9,10 +9,13 @@ error is left unanswered. The framework draws the application, and replays the r
 ```sh
 vendor/bin/turnout serve     # http://127.0.0.1:8000/hello/ada
 vendor/bin/turnout view      # http://127.0.0.1:8070: the application drawn, and the runs kept
+vendor/bin/turnout view --editor vscode   # the same, a step's file opening in VS Code (or zed, phpstorm)
 ```
 
-Every request's run is kept in `var/traces`, its values left out, 200 at most. To keep only the
-runs where something broke, change `Keep::Every` to `Keep::Failures` in `config/services.php`.
+Every request's run is kept in `var/traces`, 200 at most, with its values (requests and
+responses as data), anything named like a secret (`password`, `token`, `Authorization`,
+`Cookie`, …) kept as `***`. That suits development. In production, keep only the runs where
+something broke and leave values out: `new Traces(…, Keep::Failures)` in `config/services.php`.
 
 ## Where things go
 
