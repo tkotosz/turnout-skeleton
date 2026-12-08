@@ -27,6 +27,10 @@
         {
             "type": "path",
             "url": "../phpstan-no-throw"
+        },
+        {
+            "type": "path",
+            "url": "../no-throw"
         }
     ],
     "require": {
