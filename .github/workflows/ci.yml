@@ -1,0 +1,95 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  # Weekly run, to notice when a new release of the framework or of PHPStan or PHPUnit breaks it
+  schedule:
+    - cron: '0 2 * * 6'
+
+permissions:
+  contents: read
+
+# a new push to a branch or pull request cancels its runs that are still going
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: PHP ${{ matrix.php }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # every PHP version composer.json allows (>=8.4)
+        php: ['8.4', '8.5', '8.6']
+    # the skeleton and, beside it, the packages it takes: composer.json's path repositories, until
+    # they are published
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: skeleton
+
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/pipeline
+          path: pipeline
+
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/turnout
+          path: turnout
+
+      - uses: actions/checkout@v7
+        with:
+          repository: tkotosz/types   # a package of its own (tkotosz/), not Turnout's
+          path: types
+
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/phpstan-extension
+          path: phpstan-extension
+
+      - uses: actions/checkout@v7
+        with:
+          repository: tkotosz/phpstan-utility-types   # a package of its own (tkotosz/), not Turnout's
+          path: phpstan-utility-types
+
+      - uses: actions/checkout@v7
+        with:
+          repository: tkotosz/phpstan-no-throw   # a package of its own (tkotosz/), not Turnout's
+          path: phpstan-no-throw
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          tools: composer:v2
+
+      - name: Validate composer.json
+        working-directory: skeleton
+        run: composer validate --strict
+
+      # a project made from the skeleton, as an application starts: beside the packages, so the
+      # path repositories resolve
+      - name: Create a project from the skeleton
+        run: composer create-project turnout/skeleton my-api --no-interaction --no-progress --stability dev --repository '{"type": "path", "url": "skeleton", "options": {"symlink": false}}'
+
+      - name: Run its tests
+        working-directory: my-api
+        run: vendor/bin/phpunit
+
+      - name: Run PHPStan (level max)
+        working-directory: my-api
+        run: vendor/bin/phpstan analyse --no-progress
+
+      - name: Serve it, and request a greeting
+        working-directory: my-api
+        run: |
+          vendor/bin/turnout serve --port 8000 &
+          for try in $(seq 1 50); do curl -sf http://127.0.0.1:8000/hello/ada && break; sleep 0.1; done
+          test "$(curl -s http://127.0.0.1:8000/hello/ada)" = '{"greeting":"Hello, ada!"}'
