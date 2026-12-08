@@ -11,8 +11,8 @@ vendor/bin/turnout serve     # http://127.0.0.1:8000/hello/ada
 vendor/bin/turnout view      # http://127.0.0.1:8070: the application drawn, and the runs kept
 ```
 
-The runs of failed requests are kept in `var/traces`. To keep every run, change `Keep::Failures`
-to `Keep::Every` in `config/services.php`.
+Every request's run is kept in `var/traces`, its values left out, 200 at most. To keep only the
+runs where something broke, change `Keep::Every` to `Keep::Failures` in `config/services.php`.
 
 ## Where things go
 
