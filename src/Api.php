@@ -24,7 +24,7 @@ final readonly class Api implements Application
     {
         return Pipeline::for(ServerRequestInterface::class, 'My API')
             ->pipe(Pipeline::choose(
-                $this->sayHello->pipeline(),
+                $this->sayHello,
             ))
             ->pipeError(new NoSuchRoute())
             ->pipeError(new ServerError());

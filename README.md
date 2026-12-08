@@ -32,7 +32,7 @@ interface gets the container's entry for that type, and any other parameter its 
 ## Adding a route
 
 1. Write the route as a class, beside the code it uses (`src/Users/ShowUser.php`). What it needs
-   comes in through its constructor. `pipeline()` returns its flow: the route
+   comes in through its constructor. `__invoke()` returns its flow: the route
    (`Route::get('/users/{name}')`), then its steps.
 2. Write the steps it needs, each a small class taking a value and returning the next one, or a
    domain error.
