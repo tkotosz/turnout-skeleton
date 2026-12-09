@@ -7,8 +7,7 @@ use Turnout\Application;
 use Turnout\Trace\Keep;
 use Turnout\Trace\Traces;
 
-// What the container can't build from a constructor alone: anything else is built by giving
-// each constructor parameter what its type names.
+// What autowiring can't handle: every other class is created from its constructor.
 return [
     // the application the kernel runs
     Application::class => Api::class,
