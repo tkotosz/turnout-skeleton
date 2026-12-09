@@ -10,6 +10,9 @@ See `README.md` for how it is laid out, run and checked.
   (`->pipe(SaveUser::class)`). The kernel has the container make every class named, when the
   application is built; a class's dependencies go in its own constructor, never passed along. A
   shared flow is named where it goes: `->pipeError(AnswerConflict::class)`.
+- A console command is a class making its pipeline too, marked `#[Command('group:name', …)]`:
+  from its input class (constructor parameters marked `#[Argument]` / `#[Option]`) to an
+  `Outcome`, every error answered (`SomethingBroke` last), listed by hand in `src/Cli.php`.
 - Steps are small classes with typed `__invoke()`. A domain error is a value returned, never an
   exception thrown.
 - The container builds classes from their constructors. `config/services.php` defines only what
