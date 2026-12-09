@@ -16,14 +16,20 @@ vendor/bin/turnout app:hello ada          # Hello, ada!
 vendor/bin/turnout app:hello ada --steps  # the same, the pipeline's steps shown as they run
 ```
 
-Every request's and command's run is kept in `var/traces`, 200 at most, with its values (requests and
-responses as data), anything named like a secret (`password`, `token`, `Authorization`,
-`Cookie`, …) kept as `***`. That suits development. In production, keep only the runs where
-something broke and leave values out: `new Traces(…, Keep::Failures)` in `config/services.php`.
+Where it runs is `APP_ENV`: `.env` (committed) says `dev`; a machine's own settings go in
+`.env.local` (not committed), and a server sets real environment variables, which always win.
+With no `APP_ENV`, it is `prod`.
+
+In development every request's and command's run is kept in `var/traces`, 200 at most, with its
+values (requests and responses as data), anything named like a secret (`password`, `token`,
+`Authorization`, `Cookie`, …) kept as `***`. Elsewhere only the runs where something broke are
+kept, without values. What breaks is also logged, a line on the error output. Both are set in
+`config/services.php`.
 
 ## Where things go
 
 ```text
+.env                    where it runs (APP_ENV=dev); .env.local for a machine's own settings
 public/index.php        the front controller: boots the project, answers the request (not edited)
 config/services.php     the application's and the commands' classes, and how to build what the container can't
 src/Api.php             the application: its routes, then the errors they give, answered

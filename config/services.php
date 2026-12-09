@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 use App\Api;
 use App\Cli;
+use Psr\Log\LoggerInterface;
+use Tkotosz\Container\Container;
 use Turnout\Application;
 use Turnout\Console\Commands;
+use Turnout\Environment;
+use Turnout\Log\StreamLogger;
 use Turnout\Trace\Keep;
 use Turnout\Trace\Traces;
 
@@ -15,8 +19,14 @@ return [
     Application::class => Api::class,
     Commands::class => Cli::class,
 
-    // every request's (and command's) run kept, to replay in the viewer (vendor/bin/turnout view), its values
-    // with secrets masked (fine in development; in production, Keep::Failures and no values), 200
-    // at most, the oldest removed first; files given relative to the project
-    Traces::class => static fn (): Traces => new Traces(dirname(__DIR__) . '/var/traces', Keep::Every, values: true, root: dirname(__DIR__)),
+    // the runs of requests and commands kept, to replay in the viewer (vendor/bin/turnout view):
+    // in development (APP_ENV=dev, .env) every run, its values with secrets masked; elsewhere
+    // the failed runs only, without values. 200 at most, the oldest removed first; files given
+    // relative to the project
+    Traces::class => static fn (Container $c): Traces => $c->get(Environment::class)->isDevelopment()
+        ? new Traces(dirname(__DIR__) . '/var/traces', Keep::Every, values: true, root: dirname(__DIR__))
+        : new Traces(dirname(__DIR__) . '/var/traces', Keep::Failures, root: dirname(__DIR__)),
+
+    // what breaks, logged: a line on the error output (any PSR-3 logger does, Monolog for one)
+    LoggerInterface::class => static fn (): LoggerInterface => new StreamLogger(),
 ];
