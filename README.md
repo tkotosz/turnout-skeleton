@@ -13,6 +13,7 @@ vendor/bin/turnout view      # http://127.0.0.1:8070: the application drawn, and
 vendor/bin/turnout view --editor vscode   # the same, a step's file opening in VS Code (or zed, phpstorm)
 vendor/bin/turnout list      # the framework's tools and the application's console commands
 vendor/bin/turnout app:hello ada          # Hello, ada!
+vendor/bin/turnout app:hello ada --steps  # the same, the pipeline's steps shown as they run
 ```
 
 Every request's and command's run is kept in `var/traces`, 200 at most, with its values (requests and
