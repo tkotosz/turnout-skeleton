@@ -68,7 +68,7 @@ jobs:
       # path repositories resolve
       - name: Create a project from the skeleton
         run: |
-          composer create-project turnout/skeleton my-api --no-interaction --no-progress --stability dev --repository '{"type": "path", "url": "skeleton", "options": {"symlink": false}}'
+          composer create-project tkotosz/turnout-skeleton my-api --no-interaction --no-progress --stability dev --repository '{"type": "path", "url": "skeleton", "options": {"symlink": false}}'
 
       - name: Run its tests
         working-directory: my-api
