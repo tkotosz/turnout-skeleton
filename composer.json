@@ -15,10 +15,6 @@
         {
             "type": "path",
             "url": "../phpstan-extension"
-        },
-        {
-            "type": "path",
-            "url": "../phpstan-no-throw"
         }
     ],
     "require": {
