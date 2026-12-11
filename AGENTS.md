@@ -25,11 +25,13 @@ See `README.md` for how it is laid out, run and checked.
   it can't build: an interface's class, a class built from settings.
 - Tests, five kinds, one example of each to copy (README "Testing"):
   - business rules only as scenarios in `features/` (Behat, the `application` suite: the use
-    cases with the in-memory adapters), in the business's words; the context in
-    `tests/Application/` defines every step it uses, checks with `webmozart/assert`;
+    cases on the application's container with the in-memory adapters, `tests/TestContainer.php`),
+    in the business's words; the context in `tests/Application/` defines every step it uses,
+    takes services as typed step or constructor parameters (Behat autowires them; no container
+    lookups in steps), checks with `webmozart/assert`;
   - unit tests (`tests/Unit/`) for a component's edges;
-  - a port test for each endpoint and command (`tests/Ports/`): the translation only, on the
-    in-memory adapters;
+  - a port test for each endpoint and command (`tests/Ports/`): the translation only, resolved
+    on `TestContainer`;
   - a contract test for each interface the application tests fake (`tests/Contract/`): the same
     cases for the in-memory and the real adapter, through a data provider;
   - end to end (`tests/EndToEnd/`): a few, through the booted kernel.

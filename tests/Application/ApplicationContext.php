@@ -9,9 +9,7 @@ use App\Application\Visit\Error\InvalidName;
 use App\Application\Visit\Visit;
 use App\Domain\Greeting;
 use App\Domain\Visits;
-use App\Infrastructure\InMemoryVisits;
 use Behat\Behat\Context\Context;
-use Behat\Hook\BeforeScenario;
 use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
@@ -22,36 +20,37 @@ use Webmozart\Assert\Assert;
 
 /**
  * The application tests (Behat, `application` suite): the scenarios of features/ run through the
- * use cases, given their commands, with the adapters in memory. No request, no console: what the
- * application decides, on its own. Every step is defined here, in this context; checks use
- * webmozart/assert (PHPUnit's assertions fail outside its runner).
+ * use cases, given their commands, on the application's own container with the in-memory
+ * adapters (TestContainer). No request, no console: what the application decides, on its own.
+ *
+ * Behat makes the container, and this context, anew for each scenario, and gives the context and
+ * each step the services they name by type: a step asks for the use case it runs, or the
+ * adapter it sets up. Every step is defined here, in this context; checks use webmozart/assert
+ * (PHPUnit's assertions fail outside its runner).
  */
 final class ApplicationContext implements Context
 {
-    private Container $container;
-
     /** what the last use case gave: its value or its domain error */
     private mixed $result = null;
 
-    #[BeforeScenario]
-    public function startEmpty(): void
+    /** @param Container $container makes the steps of the use cases run */
+    public function __construct(private readonly Container $container)
     {
-        $this->container = new Container([Visits::class => new InMemoryVisits()]);
-        $this->result = null;
     }
 
     #[Given(':name has visited :times times')]
-    public function hasVisited(string $name, int $times): void
+    public function hasVisited(string $name, int $times, Visits $visits): void
     {
+        Assert::stringNotEmpty($name);
         for ($visit = 1; $visit <= $times; $visit++) {
-            $this->visits($name);
+            $visits->count($name);
         }
     }
 
     #[When(':name visits')]
-    public function visits(string $name): void
+    public function visits(string $name, Visit $visit): void
     {
-        $this->result = $this->run(new Visit()(), new Visitor($name));
+        $this->result = $this->run($visit(), new Visitor($name));
     }
 
     #[Then(':name is greeted with :greeting')]
@@ -69,10 +68,10 @@ final class ApplicationContext implements Context
     }
 
     #[Then('no visit is counted for :name')]
-    public function noVisitIsCountedFor(string $name): void
+    public function noVisitIsCountedFor(string $name, Visits $visits): void
     {
         Assert::stringNotEmpty($name);
-        Assert::same($this->container->get(Visits::class)->count($name), 1, 'this is the first visit counted');
+        Assert::same($visits->count($name), 1, 'this is the first visit counted');
     }
 
     /**

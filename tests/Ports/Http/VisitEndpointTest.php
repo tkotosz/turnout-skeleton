@@ -4,20 +4,19 @@ declare(strict_types=1);
 
 namespace App\Tests\Ports\Http;
 
-use App\Domain\Visits;
-use App\Infrastructure\InMemoryVisits;
 use App\Presentation\Http\Visit\VisitEndpoint;
+use App\Tests\TestContainer;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ServerRequestInterface;
-use Tkotosz\Container\Container;
 use Turnout\Pipeline\NotAccepted;
 use Turnout\Testing\Requests;
 use Turnout\Testing\Responses;
 
 /**
  * A port test: the endpoint run on requests, the use case behind it as it is, on the in-memory
- * adapters. It checks the translation only: the request read into the command, the result and
- * each error answered. What the use case decides is the features' (features/visits.feature).
+ * adapters (TestContainer). It checks the translation only: the request read into the command, the
+ * result and each error answered. What the use case decides is the features'
+ * (features/visits.feature).
  */
 final class VisitEndpointTest extends TestCase
 {
@@ -57,8 +56,6 @@ final class VisitEndpointTest extends TestCase
 
     private static function send(ServerRequestInterface $request): mixed
     {
-        $container = new Container([Visits::class => new InMemoryVisits()]);
-
-        return new VisitEndpoint()()->resolve($container->get(...))($request);
+        return new VisitEndpoint()()->resolve(TestContainer::create()->get(...))($request);
     }
 }

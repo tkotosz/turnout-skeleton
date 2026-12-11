@@ -77,8 +77,10 @@ Five kinds, each proving one thing, each with its example:
 | End to end | the booted application, its real container and configuration, holds together | `tests/EndToEnd/` | `vendor/bin/phpunit` |
 
 - **The business rules are the features'**: scenarios in the business's words, no HTTP, no
-  console, run through the use cases with the in-memory adapters (one Behat suite,
-  `application`). A scenario shows a rule through a few examples; the edges of the component
+  console, run through the use cases (one Behat suite, `application`) on the application's own
+  container with the in-memory adapters swapped in (`tests/TestContainer.php`, made anew for each
+  scenario). The context and its steps take the services they need as typed parameters: Behat
+  gives them from that container. A scenario shows a rule through a few examples; the edges of the component
   behind it are its unit test's.
 - **Each endpoint and command has a port test**: the way in run on requests or input objects,
   the use case behind it as it is, the in-memory adapters; it checks the translation, not the
@@ -90,7 +92,8 @@ Five kinds, each proving one thing, each with its example:
 ## Adding a use case
 
 1. Write its scenarios first, in `features/` (a new `.feature`, its rules at the top), and the
-   steps they need in `tests/Application/ApplicationContext.php`.
+   steps they need in `tests/Application/ApplicationContext.php`, each asking for the use case it
+   runs as a parameter. A new interface's in-memory adapter goes in `tests/TestContainer.php`.
 2. Write the use case in `src/Application/<UseCase>/`: its command in `Data/`, its steps in
    `Component/` (small classes taking a value and giving the next, or a domain error), its domain
    errors in `Error/`, and the pipeline. What a step needs comes in through its constructor: an
