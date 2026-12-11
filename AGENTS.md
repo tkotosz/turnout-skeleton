@@ -17,4 +17,6 @@ See `README.md` for how it is laid out, run and checked.
   exception thrown.
 - The container builds classes from their constructors. `config/services.php` defines only what
   it can't build: an interface's class, a class built from settings.
-- Check every change with `vendor/bin/phpunit` and `vendor/bin/phpstan analyse` (level max).
+- Check every change with `vendor/bin/phpunit`, `vendor/bin/phpstan analyse` (level max) and
+  `vendor/bin/phpcs` (PSR-12; `vendor/bin/phpcbf` fixes what it reports, long lines are wrapped by
+  hand).

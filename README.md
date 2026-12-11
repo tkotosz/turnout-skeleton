@@ -74,6 +74,7 @@ interface gets the container's entry for that type, and any other parameter its 
 ```sh
 vendor/bin/phpunit           # the tests
 vendor/bin/phpstan analyse   # level max, with Turnout's extension: errors left, routes' parameters
+vendor/bin/phpcs             # code style (PSR-12); vendor/bin/phpcbf fixes it
 ```
 
 See Turnout's documentation, starting with "A project", for the kernel, the container, routes,

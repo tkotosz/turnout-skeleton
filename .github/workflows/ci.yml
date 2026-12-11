@@ -84,3 +84,43 @@ jobs:
           vendor/bin/turnout serve --port 8000 &
           for try in $(seq 1 50); do curl -sf http://127.0.0.1:8000/hello/ada && break; sleep 0.1; done
           test "$(curl -s http://127.0.0.1:8000/hello/ada)" = '{"greeting":"Hello, ada!"}'
+
+  style:
+    name: Code style
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    # as the tests: a project made from the skeleton, beside the packages it takes
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: skeleton
+
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/turnout-pipeline
+          path: pipeline
+
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/turnout
+          path: turnout
+
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/turnout-phpstan
+          path: phpstan-extension
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+          tools: composer:v2
+
+      - name: Create a project from the skeleton
+        run: |
+          composer create-project tkotosz/turnout-skeleton my-api --no-interaction --no-progress --stability dev --repository '{"type": "path", "url": "skeleton", "options": {"symlink": false}}'
+
+      # PSR-12 (phpcs.xml.dist); vendor/bin/phpcbf fixes what it reports
+      - name: Run PHP_CodeSniffer
+        working-directory: my-api
+        run: vendor/bin/phpcs

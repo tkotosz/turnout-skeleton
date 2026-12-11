@@ -25,6 +25,7 @@
     "require-dev": {
         "phpstan/phpstan": "^2.4",
         "phpunit/phpunit": "^13.5",
+        "squizlabs/php_codesniffer": "^4.0",
         "tkotosz/turnout-phpstan": "dev-main"
     },
     "minimum-stability": "dev",

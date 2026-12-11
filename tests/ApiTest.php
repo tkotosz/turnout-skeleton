@@ -19,14 +19,20 @@ final class ApiTest extends TestCase
     {
         $response = self::get('/hello/ada');
 
-        self::assertSame([200, '{"greeting":"Hello, ada!"}'], [$response->getStatusCode(), (string) $response->getBody()]);
+        self::assertSame(
+            [200, '{"greeting":"Hello, ada!"}'],
+            [$response->getStatusCode(), (string) $response->getBody()],
+        );
     }
 
     public function testAPathNoRouteTakesIsNotFound(): void
     {
         $response = self::get('/nowhere');
 
-        self::assertSame([404, '{"title":"Not Found","status":404}'], [$response->getStatusCode(), (string) $response->getBody()]);
+        self::assertSame(
+            [404, '{"title":"Not Found","status":404}'],
+            [$response->getStatusCode(), (string) $response->getBody()],
+        );
     }
 
     public function testAStepIsTestedOnItsOwn(): void
