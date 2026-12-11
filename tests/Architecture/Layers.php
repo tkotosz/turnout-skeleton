@@ -13,6 +13,7 @@ use RuntimeException;
  * The layers keep to themselves, checked by PHPStan (phpat; registered in phpstan.dist.neon).
  * The domain, the application and the adapters may use only what is listed for them: a package
  * or a class of PHP's that isn't listed fails, on purpose (add it here when a layer needs it).
+ * `Safe\` (thecodingmachine/safe) is PHP's own functions throwing instead of returning false.
  * The two ways in, HTTP and the console, don't use each other.
  */
 final class Layers
@@ -55,6 +56,7 @@ final class Layers
             ->classes(
                 Selector::inNamespace('App\Domain'),
                 Selector::inNamespace('App\Infrastructure'),
+                Selector::inNamespace('Safe'),
                 Selector::classname(RuntimeException::class),
             )
             ->because('an adapter implements a domain interface; the container picks it');

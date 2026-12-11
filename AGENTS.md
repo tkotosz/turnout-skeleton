@@ -21,6 +21,10 @@ See `README.md` for how it is laid out, run and checked.
   (`SomethingBroke` last).
 - Steps are small classes with typed `__invoke()`. A domain error is a value returned, never an
   exception thrown.
+- PHP's functions that fail by returning `false` are called as their `Safe\` versions
+  (`use function Safe\fopen;`); PHPStan reports one that isn't. An adapter catches Safe's
+  exceptions and throws what its interface promises. Where `false` is an answer, PHP's own
+  function stays, the rule silenced on that line with the reason.
 - The container builds classes from their constructors. `config/services.php` defines only what
   it can't build: an interface's class, a class built from settings.
 - Tests, five kinds, one example of each to copy (README "Testing"):

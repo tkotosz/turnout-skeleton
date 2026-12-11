@@ -60,6 +60,12 @@ domain, the adapters only the domain, and the two ways in not each other. PHPSta
 (`tests/Architecture/Layers.php`, phpat): what each inner layer may use is listed, packages and
 PHP's own classes included.
 
+PHP's functions that fail by returning `false` are called as their `Safe\` versions
+([thecodingmachine/safe](https://github.com/thecodingmachine/safe)), which throw; PHPStan reports
+one that isn't. An adapter turns Safe's exceptions into what its interface promises
+(`FileVisits`: a `RuntimeException` naming the file). Where `false` is an answer rather than a
+failure, PHP's own function stays, the reason said beside it (`CheckName`).
+
 The container builds every class from its constructor: a parameter typed with a class or an
 interface gets the container's entry for that type, and any other parameter its default value.
 `config/services.php` defines the rest: an interface's class, and a class built from settings.

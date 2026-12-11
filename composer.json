@@ -20,6 +20,7 @@
     "require": {
         "php": ">=8.4",
         "nyholm/psr7": "^1.8",
+        "thecodingmachine/safe": "^3.5",
         "tkotosz/turnout": "dev-main"
     },
     "require-dev": {
@@ -32,6 +33,7 @@
         "phpstan/phpstan-webmozart-assert": "^2.0",
         "phpunit/phpunit": "^13.5",
         "squizlabs/php_codesniffer": "^4.0",
+        "thecodingmachine/phpstan-safe-rule": "^1.5",
         "tkotosz/turnout-phpstan": "dev-main",
         "webmozart/assert": "^2.0"
     },

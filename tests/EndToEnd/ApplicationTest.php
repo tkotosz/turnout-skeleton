@@ -12,6 +12,10 @@ use Turnout\Testing\Requests;
 use Turnout\Testing\Responses;
 use Turnout\Trace\Traces;
 
+use function Safe\file_get_contents;
+use function Safe\json_decode;
+use function Safe\unlink;
+
 /**
  * End to end, a few on purpose: the project booted as `public/index.php` and `vendor/bin/turnout`
  * boot it (its real container and config/services.php), one request and one command, the visits
@@ -41,7 +45,7 @@ final class ApplicationTest extends TestCase
         $answer = $this->kernel()->handle(Requests::form('/visits', ['name' => 'ada']));
 
         self::assertSame(201, Responses::status($answer));
-        self::assertSame(['ada' => 1], json_decode((string) file_get_contents($this->file), true));
+        self::assertSame(['ada' => 1], json_decode(file_get_contents($this->file), true));
     }
 
     public function testACommandIsRun(): void

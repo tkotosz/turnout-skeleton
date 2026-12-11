@@ -15,7 +15,10 @@ final readonly class CheckName
     #[NoThrow]
     public function __invoke(Visitor $visitor): string|InvalidName
     {
-        return $visitor->name !== '' && preg_match('/^\p{L}{1,50}\z/u', $visitor->name) === 1
+        // PHP's own preg_match(), not Safe's: its false (a name that is not UTF-8) is an answer
+        // here, no letters to read, where Safe's would throw and fail the request
+        // @phpstan-ignore theCodingMachineSafe.function
+        return preg_match('/^\p{L}{1,50}\z/u', $visitor->name) === 1
             ? $visitor->name
             : new InvalidName($visitor->name);
     }

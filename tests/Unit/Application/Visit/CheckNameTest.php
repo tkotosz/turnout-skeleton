@@ -29,6 +29,7 @@ final class CheckNameTest extends TestCase
         yield 'a space' => ['ada lovelace'];
         yield 'a digit' => ['r2d2'];
         yield 'a line break after it' => ["ada\n"];
+        yield 'not UTF-8' => ["ad\xC3"];
     }
 
     #[DataProvider('names')]

@@ -10,6 +10,8 @@ use App\Infrastructure\InMemoryVisits;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
+use function Safe\unlink;
+
 /**
  * A contract test: the same cases for every adapter of `Visits`, the in-memory one the
  * application tests use and the file the application runs on. If the two ever differ, the
