@@ -10,7 +10,7 @@ use App\Application\Visit\Error\InvalidName;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/** A unit test: the name check's edges, below what features/visits.feature shows. */
+/** A unit test: the name check's edges, below what features/visit.feature shows. */
 final class CheckNameTest extends TestCase
 {
     /** @return iterable<string, array{string}> */

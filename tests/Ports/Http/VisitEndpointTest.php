@@ -22,7 +22,7 @@ use Turnout\Testing\StandIn;
  * A port test: the endpoint run on requests, a stand-in in place of its use case (`StandIn`). It
  * checks the endpoint's own work only: the request read into the use case's command, and each
  * result and error answered, each reached by what the stand-in gives. What the use case decides
- * is the features' (features/visits.feature).
+ * is the features' (features/visit.feature).
  */
 final class VisitEndpointTest extends TestCase
 {

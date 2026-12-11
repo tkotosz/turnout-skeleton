@@ -48,7 +48,7 @@ src/Presentation/Http/    the way in over HTTP
 src/Presentation/Cli/     the way in on the command line
   Cli.php                 the console commands, listed
   Visit/                  app:visit <name>: its input, the use case, the Outcome
-features/visits.feature   the business rules, as scenarios
+features/visit.feature    the business rules of the Visit use case, as scenarios
 tests/                    the five kinds of tests (see Testing)
 config/services.php       how to build what the container can't: an interface's class, a class built from settings
 public/index.php          the front controller: boots the project, answers the request (not edited)
@@ -85,9 +85,14 @@ Five kinds, each proving one thing, each with its example:
 - **The business rules are the features'**: scenarios in the business's words, no HTTP, no
   console, run through the use cases (one Behat suite, `application`) on the application's own
   container with the in-memory adapters swapped in (`tests/TestContainer.php`, made anew for each
-  scenario). The context and its steps take the services they need as typed parameters: Behat
-  gives them from that container. A scenario shows a rule through a few examples; the edges of the component
-  behind it are its unit test's.
+  scenario). One feature per use case, and one context per use case
+  (`tests/Application/VisitContext.php`: the `When` that runs it, the `Then`s about its answer);
+  steps more than one feature uses go in a shared context named after what it sets up
+  (`VisitsContext`), and what the last use case gave goes in `LastResult`, so any context can check
+  it. The contexts and their steps take the services they need, `LastResult` included, as typed
+  parameters: Behat gives them from that container, the same object to every context of a
+  scenario. `behat.php` lists every context. A scenario shows a rule through a few examples; the
+  edges of the component behind it are its unit test's.
 - **Each endpoint and command has a port test**: the way in run on requests or input objects,
   with a stand-in in place of its use case (`Turnout\Testing\StandIn`, through
   `Pipelines::with()`). It checks the translation only: the command the input became
@@ -99,9 +104,11 @@ Five kinds, each proving one thing, each with its example:
 
 ## Adding a use case
 
-1. Write its scenarios first, in `features/` (a new `.feature`, its rules at the top), and the
-   steps they need in `tests/Application/ApplicationContext.php`, each asking for the use case it
-   runs as a parameter. A new interface's in-memory adapter goes in `tests/TestContainer.php`.
+1. Write its scenarios first, in a new `features/<use_case>.feature`, its rules at the top, and
+   the steps they need in a new `tests/Application/<UseCase>Context.php`, listed in `behat.php`.
+   Its `When` runs the use case and keeps the result in `LastResult`. Steps another feature already
+   has are reused; one a second feature needs moves to a shared context. A new interface's
+   in-memory adapter goes in `tests/TestContainer.php`.
 2. Write the use case in `src/Application/<UseCase>/`: its command in `Data/`, its steps in
    `Component/` (small classes taking a value and giving the next, or a domain error), its domain
    errors in `Error/`, and the pipeline. What a step needs comes in through its constructor: an
@@ -125,8 +132,8 @@ Five kinds, each proving one thing, each with its example:
    `#[Argument]` or `#[Option]` (Symfony's attributes; `NoInput` when it takes none).
 2. Write the command as a class marked `#[Command('group:name', 'what it does')]`. `__invoke()`
    returns its flow from the input class, read into the use case's command, the use case, ending
-   with an `Outcome`: what to print, and the exit code.
-3. Answer every error it can give with an `Outcome` (`->pipeError(...)`), `SomethingBroke`
+   with an `LastResult`: what to print, and the exit code.
+3. Answer every error it can give with an `LastResult` (`->pipeError(...)`), `SomethingBroke`
    last. PHPStan names any error left.
 4. List it in `src/Presentation/Cli/Cli.php`; its port test in `tests/Ports/Cli/`.
 

@@ -17,7 +17,7 @@ See `README.md` for how it is laid out, run and checked.
   by class (`->pipe(CountVisit::class)`). The kernel has the container make every class named; a
   class's dependencies go in its own constructor, never passed along.
 - A console command is marked `#[Command('group:name', …)]`: from its input class (constructor
-  parameters marked `#[Argument]` / `#[Option]`) to an `Outcome`, every error answered
+  parameters marked `#[Argument]` / `#[Option]`) to an `LastResult`, every error answered
   (`SomethingBroke` last).
 - Steps are small classes with typed `__invoke()`. A domain error is a value returned, never an
   exception thrown.
@@ -30,9 +30,11 @@ See `README.md` for how it is laid out, run and checked.
 - Tests, five kinds, one example of each to copy (README "Testing"):
   - business rules only as scenarios in `features/` (Behat, the `application` suite: the use
     cases on the application's container with the in-memory adapters, `tests/TestContainer.php`),
-    in the business's words; the context in `tests/Application/` defines every step it uses,
-    takes services as typed step or constructor parameters (Behat autowires them; no container
-    lookups in steps), checks with `webmozart/assert`;
+    in the business's words; one feature and one context per use case (`tests/Application/`),
+    shared contexts for steps more than one feature uses, the last use case's result in
+    `LastResult`, every context listed in `behat.php`; no base contexts; contexts take services as
+    typed step or constructor parameters (Behat autowires them; no container lookups in steps),
+    check with `webmozart/assert`;
   - unit tests (`tests/Unit/`) for a component's edges;
   - a port test for each endpoint and command (`tests/Ports/`): the translation only, the use
     case replaced by a stand-in (`StandIn::giving(...)`, `Pipelines::with([UseCase::class => ...])`):
