@@ -1,0 +1,3 @@
+# Left out of the project `composer create-project` makes from a release: the skeleton's own.
+/.github/workflows/skeleton.yml export-ignore
+/.gitattributes                 export-ignore

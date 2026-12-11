@@ -54,5 +54,13 @@
         "allow-plugins": {
             "php-http/discovery": false
         }
+    },
+    "scripts": {
+        "post-create-project-cmd": [
+            "@php -r \"foreach (['.github/workflows/skeleton.yml', '.gitattributes'] as \\$f) { if (is_file(\\$f)) { unlink(\\$f); } }\""
+        ]
+    },
+    "scripts-descriptions": {
+        "post-create-project-cmd": "Removes the skeleton's own files: its test workflow and .gitattributes"
     }
 }
