@@ -144,4 +144,5 @@ resolves nothing, so Composer's own blocking of vulnerable versions doesn't appl
 `composer.lock`: it is what runs in production.
 
 See Turnout's documentation, starting with "A project", for the kernel, the container, routes,
-responses, tracing and console commands.
+responses, tracing and console commands; "Testing an application" explains the five kinds of
+tests this skeleton has an example of.
