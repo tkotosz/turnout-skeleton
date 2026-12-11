@@ -89,8 +89,10 @@ Five kinds, each proving one thing, each with its example:
   gives them from that container. A scenario shows a rule through a few examples; the edges of the component
   behind it are its unit test's.
 - **Each endpoint and command has a port test**: the way in run on requests or input objects,
-  the use case behind it as it is, the in-memory adapters; it checks the translation, not the
-  rules.
+  with a stand-in in place of its use case (`Turnout\Testing\StandIn`, through
+  `Pipelines::with()`). It checks the translation only: the command the input became
+  (`$standIn->received()`), and each answer, reached by what the stand-in gives. No data to set
+  up, no rules run again; what the use case really gives is the features' to say.
 - **Each interface the application tests fake has a contract test**: the same cases, through a
   data provider, for the in-memory adapter and the real one.
 - **End to end, a few on purpose**: one request and one command through the booted kernel.

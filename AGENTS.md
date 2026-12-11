@@ -34,8 +34,9 @@ See `README.md` for how it is laid out, run and checked.
     takes services as typed step or constructor parameters (Behat autowires them; no container
     lookups in steps), checks with `webmozart/assert`;
   - unit tests (`tests/Unit/`) for a component's edges;
-  - a port test for each endpoint and command (`tests/Ports/`): the translation only, resolved
-    on `TestContainer`;
+  - a port test for each endpoint and command (`tests/Ports/`): the translation only, the use
+    case replaced by a stand-in (`StandIn::giving(...)`, `Pipelines::with([UseCase::class => ...])`):
+    the command it received, and each result and error answered;
   - a contract test for each interface the application tests fake (`tests/Contract/`): the same
     cases for the in-memory and the real adapter, through a data provider;
   - end to end (`tests/EndToEnd/`): a few, through the booted kernel.
