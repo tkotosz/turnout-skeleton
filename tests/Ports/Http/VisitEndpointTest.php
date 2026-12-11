@@ -9,7 +9,7 @@ use App\Tests\TestContainer;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ServerRequestInterface;
 use Turnout\Pipeline\NotAccepted;
-use Turnout\PipelineResolver;
+use Turnout\Pipelines;
 use Turnout\Testing\Requests;
 use Turnout\Testing\Responses;
 
@@ -57,6 +57,6 @@ final class VisitEndpointTest extends TestCase
 
     private static function send(ServerRequestInterface $request): mixed
     {
-        return TestContainer::create()->get(PipelineResolver::class)->resolve(new VisitEndpoint()())($request);
+        return TestContainer::create()->get(Pipelines::class)->resolve(new VisitEndpoint()())($request);
     }
 }

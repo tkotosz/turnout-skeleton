@@ -9,7 +9,7 @@ use App\Presentation\Cli\Visit\VisitInput;
 use App\Tests\TestContainer;
 use PHPUnit\Framework\TestCase;
 use Turnout\Console\Outcome;
-use Turnout\PipelineResolver;
+use Turnout\Pipelines;
 
 /**
  * A port test: the console command's pipeline run on its input object, the use case behind it as
@@ -31,6 +31,6 @@ final class VisitCommandTest extends TestCase
 
     private static function visit(VisitInput $input): Outcome
     {
-        return TestContainer::create()->get(PipelineResolver::class)->resolve(new VisitCommand()())->run($input);
+        return TestContainer::create()->get(Pipelines::class)->resolve(new VisitCommand()())->run($input);
     }
 }

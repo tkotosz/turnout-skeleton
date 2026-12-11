@@ -13,7 +13,7 @@ use Behat\Behat\Context\Context;
 use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
-use Turnout\PipelineResolver;
+use Turnout\Pipelines;
 use Webmozart\Assert\Assert;
 
 /**
@@ -31,8 +31,8 @@ final class ApplicationContext implements Context
     /** what the last use case gave: its value or its domain error */
     private mixed $result = null;
 
-    /** @param PipelineResolver $resolver makes a use case's steps, as the kernel does */
-    public function __construct(private readonly PipelineResolver $resolver)
+    /** @param Pipelines $pipelines runs a use case, its steps made as the kernel makes them */
+    public function __construct(private readonly Pipelines $pipelines)
     {
     }
 
@@ -48,7 +48,7 @@ final class ApplicationContext implements Context
     #[When(':name visits')]
     public function visits(string $name, Visit $visit): void
     {
-        $this->result = $this->resolver->resolve($visit())(new Visitor($name));
+        $this->result = $this->pipelines->run($visit, new Visitor($name));
     }
 
     #[Then(':name is greeted with :greeting')]
