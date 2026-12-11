@@ -49,11 +49,6 @@ jobs:
           repository: ${{ github.repository_owner }}/turnout-phpstan
           path: phpstan-extension
 
-      - uses: actions/checkout@v7
-        with:
-          repository: tkotosz/no-throw   # a package of its own (tkotosz/), not Turnout's
-          path: no-throw
-
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
