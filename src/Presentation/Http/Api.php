@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App;
+namespace App\Presentation\Http;
 
-use App\Hello\SayHello;
+use App\Presentation\Http\Visit\VisitEndpoint;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Turnout\Application;
@@ -12,7 +12,11 @@ use Turnout\Http\NoSuchRoute;
 use Turnout\Http\ServerError;
 use Turnout\Pipeline\Pipeline;
 
-/** The whole application: its routes (the first that takes the request answers it), then the errors they give, answered. */
+/**
+ * The whole application over HTTP: its endpoints (the first whose route takes the request answers
+ * it; each runs a use case and answers every error its steps give), then what is left: a request
+ * no route takes (404), and an exception (500).
+ */
 final readonly class Api implements Application
 {
     /** @return Pipeline<ServerRequestInterface, ResponseInterface, never> */
@@ -20,7 +24,7 @@ final readonly class Api implements Application
     {
         return Pipeline::for(ServerRequestInterface::class, 'My API')
             ->pipe(Pipeline::choose(
-                SayHello::class,
+                VisitEndpoint::class,
             ))
             ->pipeError(NoSuchRoute::class)
             ->pipeError(ServerError::class);

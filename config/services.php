@@ -2,8 +2,10 @@
 
 declare(strict_types=1);
 
-use App\Api;
-use App\Cli;
+use App\Domain\Visits;
+use App\Infrastructure\FileVisits;
+use App\Presentation\Cli\Cli;
+use App\Presentation\Http\Api;
 use Psr\Log\LoggerInterface;
 use Tkotosz\Container\Container;
 use Turnout\Application;
@@ -18,6 +20,14 @@ return [
     // the application the kernel runs, and the console commands vendor/bin/turnout lists
     Application::class => Api::class,
     Commands::class => Cli::class,
+
+    // where visits are counted: a JSON file, VISITS_FILE (.env: var/visits.json), relative to the
+    // project unless absolute (the application tests use InMemoryVisits instead)
+    Visits::class => static function (Container $c): Visits {
+        $file = $c->get(Environment::class)->variable('VISITS_FILE') ?? 'var/visits.json';
+
+        return new FileVisits(str_starts_with($file, '/') ? $file : dirname(__DIR__) . "/$file");
+    },
 
     // the runs of requests and commands kept, to replay in the viewer (vendor/bin/turnout view):
     // in development (APP_ENV=dev, .env) every run, its values with secrets masked; elsewhere

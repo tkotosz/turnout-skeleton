@@ -69,16 +69,23 @@ jobs:
         working-directory: my-api
         run: vendor/bin/phpunit
 
+      # the scenarios of features/ (behat.php); --strict: an undefined step fails
+      - name: Run its application tests
+        working-directory: my-api
+        run: vendor/bin/behat --strict --no-interaction
+
       - name: Run PHPStan (level max)
         working-directory: my-api
         run: vendor/bin/phpstan analyse --no-progress
 
-      - name: Serve it, and request a greeting
+      - name: Serve it, and visit twice
         working-directory: my-api
         run: |
           vendor/bin/turnout serve --port 8000 &
-          for try in $(seq 1 50); do curl -sf http://127.0.0.1:8000/hello/ada && break; sleep 0.1; done
-          test "$(curl -s http://127.0.0.1:8000/hello/ada)" = '{"greeting":"Hello, ada!"}'
+          # wait until it answers (a path no route takes: 404)
+          for try in $(seq 1 50); do [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/nowhere)" = 404 ] && break; sleep 0.1; done
+          curl -s -d name=ada http://127.0.0.1:8000/visits
+          test "$(curl -s -d name=ada http://127.0.0.1:8000/visits)" = '{"greeting":"Hello, ada! This is your 2nd visit.","visit":2}'
 
   style:
     name: Code style
