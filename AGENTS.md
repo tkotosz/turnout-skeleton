@@ -40,6 +40,8 @@ See `README.md` for how it is laid out, run and checked.
     cases for the in-memory and the real adapter, through a data provider;
   - end to end (`tests/EndToEnd/`): a few, through the booted kernel.
   A behavior is tested at one level only.
+- `composer.lock` is committed. CI (`.github/workflows/ci.yml`) installs from it and audits it
+  (`composer audit --locked`), weekly too.
 - Check every change with `vendor/bin/behat --strict`, `vendor/bin/phpunit`,
   `vendor/bin/phpstan analyse` (level max, strict rules, the layers) and `vendor/bin/phpcs`
   (PSR-12; `vendor/bin/phpcbf` fixes what it reports, long lines are wrapped by hand).

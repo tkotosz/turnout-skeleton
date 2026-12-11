@@ -135,7 +135,13 @@ vendor/bin/behat             # the application tests: features/
 vendor/bin/phpunit           # the unit, port, contract and end-to-end tests
 vendor/bin/phpstan analyse   # level max: Turnout's extension (errors left, routes' parameters), the layers, strict rules
 vendor/bin/phpcs             # code style (PSR-12); vendor/bin/phpcbf fixes it
+composer audit --locked      # the locked dependencies against the security advisories
 ```
+
+CI (`.github/workflows/ci.yml`) runs them all on every push and pull request, and weekly: an
+advisory published after `composer.lock` was written fails the audit (installing from the lock
+resolves nothing, so Composer's own blocking of vulnerable versions doesn't apply). Commit
+`composer.lock`: it is what runs in production.
 
 See Turnout's documentation, starting with "A project", for the kernel, the container, routes,
 responses, tracing and console commands.
