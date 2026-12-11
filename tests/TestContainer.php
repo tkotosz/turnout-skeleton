@@ -25,7 +25,7 @@ final class TestContainer
     {
         return Kernel::boot(dirname(__DIR__), [
             Visits::class => new InMemoryVisits(),
-            Traces::class => null,
+            Traces::class => null
         ])->container();
     }
 }

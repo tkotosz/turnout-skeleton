@@ -13,9 +13,7 @@ use Behat\Behat\Context\Context;
 use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
-use Tkotosz\Container\Container;
-use Turnout\Pipeline\DomainError;
-use Turnout\Pipeline\Pipeline;
+use Turnout\PipelineResolver;
 use Webmozart\Assert\Assert;
 
 /**
@@ -33,8 +31,8 @@ final class ApplicationContext implements Context
     /** what the last use case gave: its value or its domain error */
     private mixed $result = null;
 
-    /** @param Container $container makes the steps of the use cases run */
-    public function __construct(private readonly Container $container)
+    /** @param PipelineResolver $resolver makes a use case's steps, as the kernel does */
+    public function __construct(private readonly PipelineResolver $resolver)
     {
     }
 
@@ -50,7 +48,7 @@ final class ApplicationContext implements Context
     #[When(':name visits')]
     public function visits(string $name, Visit $visit): void
     {
-        $this->result = $this->run($visit(), new Visitor($name));
+        $this->result = $this->resolver->resolve($visit())(new Visitor($name));
     }
 
     #[Then(':name is greeted with :greeting')]
@@ -72,20 +70,5 @@ final class ApplicationContext implements Context
     {
         Assert::stringNotEmpty($name);
         Assert::same($visits->count($name), 1, 'this is the first visit counted');
-    }
-
-    /**
-     * A use case's pipeline, its steps made by the container, run on a command.
-     *
-     * @template TIn of object
-     * @template TOut
-     * @template TErr of DomainError
-     * @param Pipeline<TIn, TOut, TErr> $pipeline
-     * @param TIn $command
-     * @return TOut|TErr
-     */
-    private function run(Pipeline $pipeline, object $command): mixed
-    {
-        return $pipeline->resolve($this->container->get(...))($command);
     }
 }
