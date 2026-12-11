@@ -22,8 +22,8 @@ use Webmozart\Assert\Assert;
  * adapters (TestContainer). No request, no console: what the application decides, on its own.
  *
  * Behat makes the container, and this context, anew for each scenario, and gives the context and
- * each step the services they name by type: a step asks for the use case it runs, or the
- * adapter it sets up. Every step is defined here, in this context; checks use webmozart/assert
+ * each step the services they name by type (the adapter a step sets up); a step runs its use
+ * case named by class, as a pipeline names it. Every step is defined here, in this context; checks use webmozart/assert
  * (PHPUnit's assertions fail outside its runner).
  */
 final class ApplicationContext implements Context
@@ -46,9 +46,9 @@ final class ApplicationContext implements Context
     }
 
     #[When(':name visits')]
-    public function visits(string $name, Visit $visit): void
+    public function visits(string $name): void
     {
-        $this->result = $this->pipelines->run($visit, new Visitor($name));
+        $this->result = $this->pipelines->run(Visit::class, new Visitor($name));
     }
 
     #[Then(':name is greeted with :greeting')]

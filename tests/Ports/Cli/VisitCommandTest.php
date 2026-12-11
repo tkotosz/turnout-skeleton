@@ -31,6 +31,6 @@ final class VisitCommandTest extends TestCase
 
     private static function visit(VisitInput $input): Outcome
     {
-        return TestContainer::create()->get(Pipelines::class)->resolve(new VisitCommand()())->run($input);
+        return TestContainer::create()->get(Pipelines::class)->resolve(VisitCommand::class)->run($input);
     }
 }

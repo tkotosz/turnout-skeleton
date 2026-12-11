@@ -57,6 +57,6 @@ final class VisitEndpointTest extends TestCase
 
     private static function send(ServerRequestInterface $request): mixed
     {
-        return TestContainer::create()->get(Pipelines::class)->resolve(new VisitEndpoint()())($request);
+        return TestContainer::create()->get(Pipelines::class)->resolve(VisitEndpoint::class)($request);
     }
 }
