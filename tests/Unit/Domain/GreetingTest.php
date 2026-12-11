@@ -9,7 +9,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * A unit test: one component, made with `new` and called. features/visits.feature shows the
+ * A unit test: one component, made with `new` and called. features/visit.feature shows the
  * ordinal rule through a few visits; every edge of it is here.
  */
 final class GreetingTest extends TestCase

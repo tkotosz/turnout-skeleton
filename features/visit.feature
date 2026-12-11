@@ -1,4 +1,4 @@
-Feature: Visits
+Feature: Visit
   In order to feel welcome
   As a visitor
   I want to be greeted by my name and told how many times I have been here
