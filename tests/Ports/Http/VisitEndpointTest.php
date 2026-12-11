@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace App\Tests\Ports\Http;
 
+use App\Application\Visit\Data\Visitor;
+use App\Application\Visit\Error\InvalidName;
+use App\Application\Visit\Visit;
+use App\Domain\Greeting;
 use App\Presentation\Http\Visit\VisitEndpoint;
 use App\Tests\TestContainer;
 use PHPUnit\Framework\TestCase;
@@ -12,51 +16,76 @@ use Turnout\Pipeline\NotAccepted;
 use Turnout\Pipelines;
 use Turnout\Testing\Requests;
 use Turnout\Testing\Responses;
+use Turnout\Testing\StandIn;
 
 /**
- * A port test: the endpoint run on requests, the use case behind it as it is, on the in-memory
- * adapters (TestContainer). It checks the translation only: the request read into the command, the
- * result and each error answered. What the use case decides is the features'
- * (features/visits.feature).
+ * A port test: the endpoint run on requests, a stand-in in place of its use case (`StandIn`). It
+ * checks the endpoint's own work only: the request read into the use case's command, and each
+ * result and error answered, each reached by what the stand-in gives. What the use case decides
+ * is the features' (features/visits.feature).
  */
 final class VisitEndpointTest extends TestCase
 {
-    public function testAVisitFromAFormIsAnsweredWithTheGreeting(): void
+    public function testAFormIsReadIntoTheVisitor(): void
     {
-        $answer = self::send(Requests::form('/visits', ['name' => 'ada']));
+        $visit = StandIn::giving(new Greeting('ada', 1));
 
-        self::assertSame(201, Responses::status($answer));
-        self::assertSame(['greeting' => 'Hello, ada! This is your 1st visit.', 'visit' => 1], Responses::json($answer));
+        self::send(Requests::form('/visits', ['name' => 'ada']), $visit);
+
+        self::assertEquals(new Visitor('ada'), $visit->received());
     }
 
-    public function testAVisitFromJsonToo(): void
+    public function testJsonIsReadIntoTheVisitorToo(): void
     {
-        self::assertSame(201, Responses::status(self::send(Requests::json('/visits', ['name' => 'ada']))));
+        $visit = StandIn::giving(new Greeting('ada', 1));
+
+        self::send(Requests::json('/visits', ['name' => 'ada']), $visit);
+
+        self::assertEquals(new Visitor('ada'), $visit->received());
+    }
+
+    public function testNoNameGivenIsAnEmptyName(): void
+    {
+        $visit = StandIn::giving(new InvalidName(''));
+
+        self::send(Requests::form('/visits', []), $visit);
+
+        self::assertEquals(new Visitor(''), $visit->received());
+    }
+
+    public function testTheGreetingIsAnswered201(): void
+    {
+        $answer = self::send(Requests::form('/visits', ['name' => 'ada']), StandIn::giving(new Greeting('ada', 3)));
+
+        self::assertSame(201, Responses::status($answer));
+        self::assertSame(['greeting' => 'Hello, ada! This is your 3rd visit.', 'visit' => 3], Responses::json($answer));
     }
 
     public function testANameRefusedIsAProblemNamingTheField(): void
     {
-        $problem = Responses::problem(self::send(Requests::form('/visits', ['name' => 'r2d2'])));
+        $answer = self::send(Requests::form('/visits', ['name' => 'r2d2']), StandIn::giving(new InvalidName('r2d2')));
 
         self::assertSame(
             ['title' => 'Invalid name', 'status' => 422, 'errors' => ['name' => '1 to 50 letters']],
-            $problem,
+            Responses::problem($answer),
         );
-    }
-
-    public function testNoNameGivenIsRefusedTheSame(): void
-    {
-        self::assertSame(422, Responses::status(self::send(Requests::form('/visits', []))));
     }
 
     public function testOtherRequestsAreNotThisEndpoints(): void
     {
-        self::assertInstanceOf(NotAccepted::class, self::send(Requests::get('/visits')));
-        self::assertInstanceOf(NotAccepted::class, self::send(Requests::form('/elsewhere', ['name' => 'ada'])));
+        $visit = StandIn::giving(new Greeting('ada', 1));
+
+        self::assertInstanceOf(NotAccepted::class, self::send(Requests::get('/visits'), $visit));
+        self::assertInstanceOf(NotAccepted::class, self::send(Requests::form('/elsewhere', ['name' => 'ada']), $visit));
+        $this->expectException(\LogicException::class);
+        $visit->received(); // the use case was never reached
     }
 
-    private static function send(ServerRequestInterface $request): mixed
+    private static function send(ServerRequestInterface $request, StandIn $visit): mixed
     {
-        return TestContainer::create()->get(Pipelines::class)->resolve(VisitEndpoint::class)($request);
+        return TestContainer::create()
+            ->get(Pipelines::class)
+            ->with([Visit::class => $visit])
+            ->run(VisitEndpoint::class, $request);
     }
 }

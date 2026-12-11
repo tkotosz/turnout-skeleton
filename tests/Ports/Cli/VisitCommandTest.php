@@ -4,33 +4,55 @@ declare(strict_types=1);
 
 namespace App\Tests\Ports\Cli;
 
+use App\Application\Visit\Data\Visitor;
+use App\Application\Visit\Error\InvalidName;
+use App\Application\Visit\Visit;
+use App\Domain\Greeting;
 use App\Presentation\Cli\Visit\VisitCommand;
 use App\Presentation\Cli\Visit\VisitInput;
 use App\Tests\TestContainer;
 use PHPUnit\Framework\TestCase;
 use Turnout\Console\Outcome;
 use Turnout\Pipelines;
+use Turnout\Testing\StandIn;
 
 /**
- * A port test: the console command's pipeline run on its input object, the use case behind it as
- * it is, on the application's container with the in-memory adapters (TestContainer). It checks the
- * translation only: the input read into the command, the result and each error turned into an
- * Outcome (what is printed, the exit code).
+ * A port test: the console command's pipeline run on its input object, a stand-in in place of its
+ * use case. It checks the command's own work only: the input read into the use case's command,
+ * and each result and error turned into an Outcome (what is printed, the exit code).
  */
 final class VisitCommandTest extends TestCase
 {
+    public function testTheInputIsReadIntoTheVisitor(): void
+    {
+        $visit = StandIn::giving(new Greeting('ada', 1));
+
+        self::visit(new VisitInput('ada'), $visit);
+
+        self::assertEquals(new Visitor('ada'), $visit->received());
+    }
+
     public function testTheGreetingIsSaid(): void
     {
-        self::assertEquals(Outcome::text('Hello, ada! This is your 1st visit.'), self::visit(new VisitInput('ada')));
+        self::assertEquals(
+            Outcome::text('Hello, ada! This is your 2nd visit.'),
+            self::visit(new VisitInput('ada'), StandIn::giving(new Greeting('ada', 2))),
+        );
     }
 
     public function testANameRefusedIsAUsageError(): void
     {
-        self::assertEquals(Outcome::invalid(['name' => '1 to 50 letters']), self::visit(new VisitInput('r2d2')));
+        self::assertEquals(
+            Outcome::invalid(['name' => '1 to 50 letters']),
+            self::visit(new VisitInput('r2d2'), StandIn::giving(new InvalidName('r2d2'))),
+        );
     }
 
-    private static function visit(VisitInput $input): Outcome
+    private static function visit(VisitInput $input, StandIn $visit): mixed
     {
-        return TestContainer::create()->get(Pipelines::class)->resolve(VisitCommand::class)->run($input);
+        return TestContainer::create()
+            ->get(Pipelines::class)
+            ->with([Visit::class => $visit])
+            ->run(VisitCommand::class, $input);
     }
 }
