@@ -15,15 +15,13 @@ use Behat\Config\Suite;
 // services they name by type (`autowire`). Every context is listed here: the shared ones first,
 // then one per use case. The ways in are tested with PHPUnit (tests/Ports/).
 return new Config()->withProfile(
-    new Profile('default')
-        ->withSuite(
-            new Suite('application', [
-                'services' => TestContainer::class . '::create',
-                'autowire' => true,
-            ])
-                ->withContexts(
-                    VisitsContext::class,
-                    VisitContext::class,
-                ),
+    new Profile('default')->withSuite(
+        new Suite('application', [
+            'services' => TestContainer::class . '::create',
+            'autowire' => true,
+        ])->withContexts(
+            VisitsContext::class,
+            VisitContext::class,
         ),
+    ),
 );
