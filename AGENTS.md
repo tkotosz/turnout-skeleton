@@ -2,21 +2,46 @@
 
 See `README.md` for how it is laid out, run and checked.
 
-- The application is one pipeline (`src/Api.php`): routes named in `Pipeline::choose(...)` by
-  class, listed by hand, then the errors they give answered with `->pipeError(...)`. Nothing is
-  found by scanning: a route answers requests only once `Api` names it.
-- A route, and a flow several routes share, is a class making its pipeline: the flow returned by
-  `__invoke()`, its `@return` naming the errors it can give, its steps named by class
-  (`->pipe(SaveUser::class)`). The kernel has the container make every class named, when the
-  application is built; a class's dependencies go in its own constructor, never passed along. A
-  shared flow is named where it goes: `->pipeError(AnswerConflict::class)`.
-- A console command is a class making its pipeline too, marked `#[Command('group:name', …)]`:
-  from its input class (constructor parameters marked `#[Argument]` / `#[Option]`) to an
-  `Outcome`, every error answered (`SomethingBroke` last), listed by hand in `src/Cli.php`.
+- Layers: `src/Domain/` (the model, the interfaces of what it needs), `src/Application/<UseCase>/`
+  (a use case: a command in, a domain result or domain errors out; `Data/`, `Component/`,
+  `Error/`), `src/Infrastructure/` (adapters of the domain's interfaces), and the ways in,
+  `src/Presentation/Http/` and `src/Presentation/Cli/`. Dependencies point inward, checked by
+  PHPStan (`tests/Architecture/Layers.php`, phpat): what the inner layers may use is listed;
+  a package or PHP class a layer needs is added there, on purpose.
+- The application over HTTP is one pipeline (`src/Presentation/Http/Api.php`): endpoints named in
+  `Pipeline::choose(...)` by class, listed by hand, then what is left answered. Nothing is found
+  by scanning: an endpoint answers requests only once `Api` names it. Console commands are listed
+  by hand in `src/Presentation/Cli/Cli.php`.
+- An endpoint, a use case, a command, and a flow several share, is a class making its pipeline:
+  the flow returned by `__invoke()`, its `@return` naming the errors it can give, its steps named
+  by class (`->pipe(CountVisit::class)`). The kernel has the container make every class named; a
+  class's dependencies go in its own constructor, never passed along.
+- A console command is marked `#[Command('group:name', …)]`: from its input class (constructor
+  parameters marked `#[Argument]` / `#[Option]`) to an `Outcome`, every error answered
+  (`SomethingBroke` last).
 - Steps are small classes with typed `__invoke()`. A domain error is a value returned, never an
   exception thrown.
+- PHP's functions that fail by returning `false` are called as their `Safe\` versions
+  (`use function Safe\fopen;`); PHPStan reports one that isn't. An adapter catches Safe's
+  exceptions and throws what its interface promises. Where `false` is an answer, PHP's own
+  function stays, the rule silenced on that line with the reason.
 - The container builds classes from their constructors. `config/services.php` defines only what
   it can't build: an interface's class, a class built from settings.
-- Check every change with `vendor/bin/phpunit`, `vendor/bin/phpstan analyse` (level max) and
-  `vendor/bin/phpcs` (PSR-12; `vendor/bin/phpcbf` fixes what it reports, long lines are wrapped by
-  hand).
+- Tests, five kinds, one example of each to copy (README "Testing"):
+  - business rules only as scenarios in `features/` (Behat, the `application` suite: the use
+    cases on the application's container with the in-memory adapters, `tests/TestContainer.php`),
+    in the business's words; the context in `tests/Application/` defines every step it uses,
+    takes services as typed step or constructor parameters (Behat autowires them; no container
+    lookups in steps), checks with `webmozart/assert`;
+  - unit tests (`tests/Unit/`) for a component's edges;
+  - a port test for each endpoint and command (`tests/Ports/`): the translation only, resolved
+    on `TestContainer`;
+  - a contract test for each interface the application tests fake (`tests/Contract/`): the same
+    cases for the in-memory and the real adapter, through a data provider;
+  - end to end (`tests/EndToEnd/`): a few, through the booted kernel.
+  A behavior is tested at one level only.
+- `composer.lock` is committed. CI (`.github/workflows/ci.yml`) installs from it and audits it
+  (`composer audit --locked`), weekly too.
+- Check every change with `vendor/bin/behat --strict`, `vendor/bin/phpunit`,
+  `vendor/bin/phpstan analyse` (level max, strict rules, the layers) and `vendor/bin/phpcs`
+  (PSR-12; `vendor/bin/phpcbf` fixes what it reports, long lines are wrapped by hand).

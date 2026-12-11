@@ -1,3 +1,5 @@
+# The application's checks, on every push to main and every pull request. Each job's name is a
+# check a branch ruleset can require.
 name: CI
 
 on:
@@ -5,9 +7,9 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
-  # Weekly run, to notice when a new release of the framework or of PHPStan or PHPUnit breaks it
+  # Weekly run: an advisory published since composer.lock was written fails the audit
   schedule:
-    - cron: '0 2 * * 6'
+    - cron: '0 3 * * 6'
 
 permissions:
   contents: read
@@ -18,109 +20,40 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  tests:
-    name: PHP ${{ matrix.php }}
+  checks:
+    name: Checks
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        # every PHP version composer.json allows (>=8.4)
-        php: ['8.4', '8.5', '8.6']
-    # the skeleton and, beside it, the packages it takes: composer.json's path repositories, until
-    # they are published
     steps:
       - uses: actions/checkout@v7
-        with:
-          path: skeleton
 
-      - uses: actions/checkout@v7
-        with:
-          repository: ${{ github.repository_owner }}/turnout-pipeline
-          path: pipeline
-
-      - uses: actions/checkout@v7
-        with:
-          repository: ${{ github.repository_owner }}/turnout
-          path: turnout
-
-      - uses: actions/checkout@v7
-        with:
-          repository: ${{ github.repository_owner }}/turnout-phpstan
-          path: phpstan-extension
-
-      - uses: actions/checkout@v7
-        with:
-          repository: tkotosz/no-throw   # a package of its own (tkotosz/), not Turnout's
-          path: no-throw
-
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: ${{ matrix.php }}
-          coverage: none
-          tools: composer:v2
-
-      - name: Validate composer.json
-        working-directory: skeleton
-        run: composer validate --strict
-
-      # a project made from the skeleton, as an application starts: beside the packages, so the
-      # path repositories resolve
-      - name: Create a project from the skeleton
-        run: |
-          composer create-project tkotosz/turnout-skeleton my-api --no-interaction --no-progress --stability dev --repository '{"type": "path", "url": "skeleton", "options": {"symlink": false}}'
-
-      - name: Run its tests
-        working-directory: my-api
-        run: vendor/bin/phpunit
-
-      - name: Run PHPStan (level max)
-        working-directory: my-api
-        run: vendor/bin/phpstan analyse --no-progress
-
-      - name: Serve it, and request a greeting
-        working-directory: my-api
-        run: |
-          vendor/bin/turnout serve --port 8000 &
-          for try in $(seq 1 50); do curl -sf http://127.0.0.1:8000/hello/ada && break; sleep 0.1; done
-          test "$(curl -s http://127.0.0.1:8000/hello/ada)" = '{"greeting":"Hello, ada!"}'
-
-  style:
-    name: Code style
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    # as the tests: a project made from the skeleton, beside the packages it takes
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          path: skeleton
-
-      - uses: actions/checkout@v7
-        with:
-          repository: ${{ github.repository_owner }}/turnout-pipeline
-          path: pipeline
-
-      - uses: actions/checkout@v7
-        with:
-          repository: ${{ github.repository_owner }}/turnout
-          path: turnout
-
-      - uses: actions/checkout@v7
-        with:
-          repository: ${{ github.repository_owner }}/turnout-phpstan
-          path: phpstan-extension
-
+      # the PHP version the application runs on
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
           coverage: none
           tools: composer:v2
 
-      - name: Create a project from the skeleton
-        run: |
-          composer create-project tkotosz/turnout-skeleton my-api --no-interaction --no-progress --stability dev --repository '{"type": "path", "url": "skeleton", "options": {"symlink": false}}'
+      - name: Validate composer.json
+        run: composer validate --strict
 
-      # PSR-12 (phpcs.xml.dist); vendor/bin/phpcbf fixes what it reports
-      - name: Run PHP_CodeSniffer
-        working-directory: my-api
+      # the versions composer.lock names: what runs in production
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress
+
+      # installing from the lock resolves nothing, so Composer's own blocking of vulnerable
+      # versions doesn't apply: the lock is audited instead (an abandoned package fails it too)
+      - name: Audit the locked dependencies
+        run: composer audit --locked
+
+      - name: Run the application tests (features/)
+        run: vendor/bin/behat --strict --no-interaction
+
+      - name: Run the unit, port, contract and end-to-end tests
+        run: vendor/bin/phpunit
+
+      - name: Run PHPStan (level max)
+        run: vendor/bin/phpstan analyse --no-progress
+
+      - name: Check the code style (PSR-12)
         run: vendor/bin/phpcs

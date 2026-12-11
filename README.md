@@ -8,17 +8,18 @@ application and the commands, and replays the runs it kept.
 ## Running it
 
 ```sh
-vendor/bin/turnout serve     # http://127.0.0.1:8000/hello/ada
+vendor/bin/turnout serve     # http://127.0.0.1:8000
+curl -d name=ada http://127.0.0.1:8000/visits             # {"greeting":"Hello, ada! This is your 1st visit.","visit":1}
+vendor/bin/turnout app:visit ada                          # Hello, ada! This is your 2nd visit.
+vendor/bin/turnout app:visit ada --steps  # the same, the pipeline's steps shown as they run
 vendor/bin/turnout view      # http://127.0.0.1:8070: the application drawn, and the runs kept
 vendor/bin/turnout view --editor vscode   # the same, a step's file opening in VS Code (or zed, phpstorm)
 vendor/bin/turnout list      # the framework's tools and the application's console commands
-vendor/bin/turnout app:hello ada          # Hello, ada!
-vendor/bin/turnout app:hello ada --steps  # the same, the pipeline's steps shown as they run
 ```
 
 Where it runs is `APP_ENV`: `.env` (committed) says `dev`; a machine's own settings go in
 `.env.local` (not committed), and a server sets real environment variables, which always win.
-With no `APP_ENV`, it is `prod`.
+With no `APP_ENV`, it is `prod`. The visits are counted in `VISITS_FILE` (`var/visits.json`).
 
 In development every request's and command's run is kept in `var/traces`, 200 at most, with its
 values (requests and responses as data), anything named like a secret (`password`, `token`,
@@ -28,54 +29,119 @@ kept, without values. What breaks is also logged, a line on the error output. Bo
 
 ## Where things go
 
+The example greets a visitor and counts the visits: "Hello, ada! This is your 3rd visit." It is
+small, but laid out as an application grows, in layers, each with one example of its tests.
+
 ```text
-.env                    where it runs (APP_ENV=dev); .env.local for a machine's own settings
-public/index.php        the front controller: boots the project, answers the request (not edited)
-config/services.php     the application's and the commands' classes, and how to build what the container can't
-src/Api.php             the application: its routes, then the errors they give, answered
-src/Cli.php             the console commands, listed
-src/Hello/SayHello.php  a route: GET /hello/{name}
-src/Hello/Greet.php     its step: the greeting
-src/Hello/HelloCommand.php  a console command: app:hello [name]
-src/Hello/HelloInput.php    its input: the arguments and options
-src/Hello/Welcome.php       its step: the greeting, as a line
-tests/ApiTest.php       requests answered through the kernel
-tests/CliTest.php       command lines run through the kernel
+src/Domain/               the model, and the interfaces of what it needs
+  Visits.php              where visits are counted (an interface)
+  Greeting.php            a visitor greeted, with their visit's ordinal
+src/Application/Visit/    a use case: a command in, a domain result or domain errors out; no HTTP, no console
+  Visit.php               its pipeline: check the name, count the visit
+  Data/ Component/ Error/ its command (Visitor), its steps, its domain error (InvalidName)
+src/Infrastructure/       adapters of the domain's interfaces
+  InMemoryVisits.php      for the application tests
+  FileVisits.php          a JSON file, what the application runs on
+src/Presentation/Http/    the way in over HTTP
+  Api.php                 the application: its endpoints, then what is left answered (404, 500)
+  Visit/                  POST /visits: the request read into the command, the use case, the answers
+src/Presentation/Cli/     the way in on the command line
+  Cli.php                 the console commands, listed
+  Visit/                  app:visit <name>: its input, the use case, the Outcome
+features/visits.feature   the business rules, as scenarios
+tests/                    the five kinds of tests (see Testing)
+config/services.php       how to build what the container can't: an interface's class, a class built from settings
+public/index.php          the front controller: boots the project, answers the request (not edited)
+.env                      where it runs (APP_ENV=dev), where visits are counted; .env.local for a machine's own
 ```
+
+Dependencies point inward: the domain uses nothing of the others, the application only the
+domain, the adapters only the domain, and the two ways in not each other. PHPStan checks it
+(`tests/Architecture/Layers.php`, phpat): what each inner layer may use is listed, packages and
+PHP's own classes included.
+
+PHP's functions that fail by returning `false` are called as their `Safe\` versions
+([thecodingmachine/safe](https://github.com/thecodingmachine/safe)), which throw; PHPStan reports
+one that isn't. An adapter turns Safe's exceptions into what its interface promises
+(`FileVisits`: a `RuntimeException` naming the file). Where `false` is an answer rather than a
+failure, PHP's own function stays, the reason said beside it (`CheckName`).
 
 The container builds every class from its constructor: a parameter typed with a class or an
 interface gets the container's entry for that type, and any other parameter its default value.
 `config/services.php` defines the rest: an interface's class, and a class built from settings.
 
-## Adding a route
+## Testing
 
-1. Write the route as a class, beside the code it uses (`src/Users/ShowUser.php`). `__invoke()`
-   returns its flow: the route (`Route::get('/users/{name}')`), then its steps named by class
-   (`->pipe(FindUser::class)`).
-2. Write the steps it needs, each a small class taking a value and returning the next one, or a
-   domain error. What a step needs comes in through its constructor: the container makes it.
-3. Name the route in `src/Api.php`, in `choose`.
-4. Answer the domain errors it can give: a `->pipeError(...)` in `src/Api.php`, or in the route
-   when only that route gives them. PHPStan names any error left.
+Five kinds, each proving one thing, each with its example:
+
+| Kind | Proves | Where | Run with |
+|---|---|---|---|
+| Application | the use cases do what the business wants | `features/`, `tests/Application/` | `vendor/bin/behat` |
+| Unit | a component does its job, every edge of it | `tests/Unit/` | `vendor/bin/phpunit` |
+| Port | a way in turns its input into the command, and results and errors into answers | `tests/Ports/Http/`, `tests/Ports/Cli/` | `vendor/bin/phpunit` |
+| Contract | every adapter of an interface behaves the same: the in-memory one and the real one | `tests/Contract/` | `vendor/bin/phpunit` |
+| End to end | the booted application, its real container and configuration, holds together | `tests/EndToEnd/` | `vendor/bin/phpunit` |
+
+- **The business rules are the features'**: scenarios in the business's words, no HTTP, no
+  console, run through the use cases (one Behat suite, `application`) on the application's own
+  container with the in-memory adapters swapped in (`tests/TestContainer.php`, made anew for each
+  scenario). The context and its steps take the services they need as typed parameters: Behat
+  gives them from that container. A scenario shows a rule through a few examples; the edges of the component
+  behind it are its unit test's.
+- **Each endpoint and command has a port test**: the way in run on requests or input objects,
+  the use case behind it as it is, the in-memory adapters; it checks the translation, not the
+  rules.
+- **Each interface the application tests fake has a contract test**: the same cases, through a
+  data provider, for the in-memory adapter and the real one.
+- **End to end, a few on purpose**: one request and one command through the booted kernel.
+
+## Adding a use case
+
+1. Write its scenarios first, in `features/` (a new `.feature`, its rules at the top), and the
+   steps they need in `tests/Application/ApplicationContext.php`, each asking for the use case it
+   runs as a parameter. A new interface's in-memory adapter goes in `tests/TestContainer.php`.
+2. Write the use case in `src/Application/<UseCase>/`: its command in `Data/`, its steps in
+   `Component/` (small classes taking a value and giving the next, or a domain error), its domain
+   errors in `Error/`, and the pipeline. What a step needs comes in through its constructor: an
+   interface of the domain, its adapters in `src/Infrastructure/` (an in-memory one for the
+   application tests, the real one in `config/services.php`, a contract test for both).
+3. Give it a way in, with a port test: an endpoint, a command, or both.
+
+## Adding an endpoint
+
+1. Write it as a class in `src/Presentation/Http/<UseCase>/`. `__invoke()` returns its flow: the
+   route (`Route::post('/visits')`), the request read into the use case's command
+   (`MapRequest::to(...)`), the use case (`->pipe(Visit::class)`), the answer.
+2. Answer every domain error it can give (`->pipeError(...)`), and the request's own
+   (`UnprocessableInput`, `BadRequest`). PHPStan names any error left.
+3. Name it in `src/Presentation/Http/Api.php`, in `choose`.
+4. Its port test in `tests/Ports/Http/`.
 
 ## Adding a console command
 
 1. Write its input class: the constructor's parameters are the arguments and options, marked
    `#[Argument]` or `#[Option]` (Symfony's attributes; `NoInput` when it takes none).
 2. Write the command as a class marked `#[Command('group:name', 'what it does')]`. `__invoke()`
-   returns its flow from the input class, its steps named by class, ending with an `Outcome`:
-   what to print, and the exit code.
+   returns its flow from the input class, read into the use case's command, the use case, ending
+   with an `Outcome`: what to print, and the exit code.
 3. Answer every error it can give with an `Outcome` (`->pipeError(...)`), `SomethingBroke`
    last. PHPStan names any error left.
-4. List it in `src/Cli.php`.
+4. List it in `src/Presentation/Cli/Cli.php`; its port test in `tests/Ports/Cli/`.
 
 ## Checking it
 
 ```sh
-vendor/bin/phpunit           # the tests
-vendor/bin/phpstan analyse   # level max, with Turnout's extension: errors left, routes' parameters
+vendor/bin/behat             # the application tests: features/
+vendor/bin/phpunit           # the unit, port, contract and end-to-end tests
+vendor/bin/phpstan analyse   # level max: Turnout's extension (errors left, routes' parameters), the layers, strict rules
 vendor/bin/phpcs             # code style (PSR-12); vendor/bin/phpcbf fixes it
+composer audit --locked      # the locked dependencies against the security advisories
 ```
+
+CI (`.github/workflows/ci.yml`) runs them all on every push and pull request, and weekly: an
+advisory published after `composer.lock` was written fails the audit (installing from the lock
+resolves nothing, so Composer's own blocking of vulnerable versions doesn't apply). Commit
+`composer.lock`: it is what runs in production.
 
 See Turnout's documentation, starting with "A project", for the kernel, the container, routes,
 responses, tracing and console commands.

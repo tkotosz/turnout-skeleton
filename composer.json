@@ -20,13 +20,22 @@
     "require": {
         "php": ">=8.4",
         "nyholm/psr7": "^1.8",
+        "thecodingmachine/safe": "^3.5",
         "tkotosz/turnout": "dev-main"
     },
     "require-dev": {
+        "behat/behat": "^4.1",
+        "phpat/phpat": "^0.12",
         "phpstan/phpstan": "^2.4",
+        "phpstan/phpstan-deprecation-rules": "^2.0",
+        "phpstan/phpstan-phpunit": "^2.1",
+        "phpstan/phpstan-strict-rules": "^2.1",
+        "phpstan/phpstan-webmozart-assert": "^2.0",
         "phpunit/phpunit": "^13.5",
         "squizlabs/php_codesniffer": "^4.0",
-        "tkotosz/turnout-phpstan": "dev-main"
+        "thecodingmachine/phpstan-safe-rule": "^1.5",
+        "tkotosz/turnout-phpstan": "dev-main",
+        "webmozart/assert": "^2.0"
     },
     "minimum-stability": "dev",
     "prefer-stable": true,
@@ -45,5 +54,13 @@
         "allow-plugins": {
             "php-http/discovery": false
         }
+    },
+    "scripts": {
+        "post-create-project-cmd": [
+            "@php -r \"foreach (['.github/workflows/skeleton.yml', '.gitattributes'] as \\$f) { if (is_file(\\$f)) { unlink(\\$f); } }\""
+        ]
+    },
+    "scripts-descriptions": {
+        "post-create-project-cmd": "Removes the skeleton's own files: its test workflow and .gitattributes"
     }
 }
