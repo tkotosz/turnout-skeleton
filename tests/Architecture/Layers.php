@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace App\Tests\Architecture;
 
+use App\Application\VisitsOf\ReadModel\VisitCount;
+use App\Application\VisitsOf\ReadModel\VisitCounts;
 use PHPat\Selector\Selector;
 use PHPat\Test\Builder\Rule;
 use PHPat\Test\PHPat;
 use RuntimeException;
+use Turnout\Pipeline\DomainError;
 
 /**
  * The layers keep to themselves, checked by PHPStan (phpat; registered in phpstan.dist.neon).
@@ -28,6 +31,8 @@ final class Layers
                 Selector::inNamespace('App\Domain'),
                 Selector::inNamespace('Tkotosz\NoThrow'),
                 Selector::classname(RuntimeException::class),
+                // a value that can't be made (InvalidName) is a domain error, as the pipeline knows them
+                Selector::classname(DomainError::class),
             )
             ->because('the domain is what the other layers build on');
     }
@@ -43,6 +48,8 @@ final class Layers
                 Selector::inNamespace('App\Application'),
                 Selector::inNamespace('Turnout\Pipeline'),
                 Selector::inNamespace('Tkotosz\NoThrow'),
+                // a read model's store can be down, as the domain's
+                Selector::classname(RuntimeException::class),
             )
             ->because('a use case takes a command and gives a domain result; it knows no way in, no adapter');
     }
@@ -56,10 +63,13 @@ final class Layers
             ->classes(
                 Selector::inNamespace('App\Domain'),
                 Selector::inNamespace('App\Infrastructure'),
+                // the read models they implement, each listed
+                Selector::classname(VisitCounts::class),
+                Selector::classname(VisitCount::class),
                 Selector::inNamespace('Safe'),
                 Selector::classname(RuntimeException::class),
             )
-            ->because('an adapter implements a domain interface; the container picks it');
+            ->because('an adapter implements a domain interface or a read model; the container picks it');
     }
 
     public function testTheHttpWayInKnowsNothingOfTheConsole(): Rule

@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Infrastructure;
 
+use App\Application\VisitsOf\ReadModel\VisitCount;
+use App\Application\VisitsOf\ReadModel\VisitCounts;
+use App\Domain\VisitorName;
 use App\Domain\Visits;
 use RuntimeException;
 use Safe\Exceptions\FilesystemException;
@@ -22,18 +25,20 @@ use function Safe\stream_get_contents;
 
 /**
  * Visits counted in a JSON file (`{"ada": 3}`), locked while a visit is counted, so two requests
- * at once count two visits. The file and its folder are made at the first visit. PHP's functions
- * are called as their `Safe\` versions, which throw where PHP's return false; whatever fails is
- * the store being down, as `Visits` says: a RuntimeException naming the file.
+ * at once count two visits; and read from it, for `VisitsOf` (its read model). The file and its
+ * folder are made at the first visit. PHP's functions are called as their `Safe\` versions, which
+ * throw where PHP's return false; whatever fails is the store being down, as `Visits` says: a
+ * RuntimeException naming the file.
  */
-final readonly class FileVisits implements Visits
+final readonly class FileVisits implements Visits, VisitCounts
 {
     public function __construct(private string $file)
     {
     }
 
-    public function count(string $name): int
+    public function count(VisitorName $visitor): int
     {
+        $name = $visitor->asString();
         try {
             $this->makeFolder();
             $handle = fopen($this->file, 'c+');
@@ -53,6 +58,28 @@ final readonly class FileVisits implements Visits
         } catch (SafeExceptionInterface $failed) {
             throw new RuntimeException(
                 "Visits can't be counted in $this->file: {$failed->getMessage()}",
+                previous: $failed,
+            );
+        }
+    }
+
+    public function of(VisitorName $name): VisitCount
+    {
+        if (!is_file($this->file)) {
+            return new VisitCount($name->asString(), 0);
+        }
+        try {
+            $handle = fopen($this->file, 'r');
+            flock($handle, LOCK_SH);
+            try {
+                return new VisitCount($name->asString(), $this->read($handle)[$name->asString()] ?? 0);
+            } finally {
+                flock($handle, LOCK_UN);
+                fclose($handle);
+            }
+        } catch (SafeExceptionInterface $failed) {
+            throw new RuntimeException(
+                "Visits can't be read in $this->file: {$failed->getMessage()}",
                 previous: $failed,
             );
         }

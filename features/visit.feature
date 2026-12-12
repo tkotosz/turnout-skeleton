@@ -25,7 +25,6 @@ Feature: Visit
   Scenario Outline: A name that is not 1 to 50 letters is refused
     When "<name>" visits
     Then the visit is refused: "<name>" is not a name
-    And no visit is counted for "<name>"
 
     Examples:
       | name         |

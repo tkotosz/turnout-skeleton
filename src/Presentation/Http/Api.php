@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Presentation\Http;
 
 use App\Presentation\Http\Visit\VisitEndpoint;
+use App\Presentation\Http\VisitsOf\VisitsOfEndpoint;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Turnout\Application;
@@ -25,6 +26,7 @@ final readonly class Api implements Application
         return Pipeline::for(ServerRequestInterface::class, 'My API')
             ->pipe(Pipeline::choose(
                 VisitEndpoint::class,
+                VisitsOfEndpoint::class,
             ))
             ->pipeError(NoSuchRoute::class)
             ->pipeError(ServerError::class);

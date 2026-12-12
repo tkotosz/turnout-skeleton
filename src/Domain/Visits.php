@@ -12,9 +12,8 @@ interface Visits
     /**
      * Counts a visit of this name and gives its number: 1 for the first.
      *
-     * @param non-empty-string $name
      * @return int<1, max>
      * @throws RuntimeException the store is down
      */
-    public function count(string $name): int;
+    public function count(VisitorName $name): int;
 }

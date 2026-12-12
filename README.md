@@ -12,6 +12,8 @@ vendor/bin/turnout serve     # http://127.0.0.1:8000
 curl -d name=ada http://127.0.0.1:8000/visits             # {"greeting":"Hello, ada! This is your 1st visit.","visit":1}
 vendor/bin/turnout app:visit ada                          # Hello, ada! This is your 2nd visit.
 vendor/bin/turnout app:visit ada --steps  # the same, the pipeline's steps shown as they run
+curl http://127.0.0.1:8000/visits/ada                     # {"name":"ada","visits":2}: asking counts nothing
+vendor/bin/turnout app:visits ada                         # ada has visited 2 times.
 vendor/bin/turnout view      # http://127.0.0.1:8070: the application drawn, and the runs kept
 vendor/bin/turnout view --editor vscode   # the same, a step's file opening in VS Code (or zed, phpstorm)
 vendor/bin/turnout list      # the framework's tools and the application's console commands
@@ -29,26 +31,35 @@ kept, without values. What breaks is also logged, a line on the error output. Bo
 
 ## Where things go
 
-The example greets a visitor and counts the visits: "Hello, ada! This is your 3rd visit." It is
-small, but laid out as an application grows, in layers, each with one example of its tests.
+The example greets a visitor and counts the visits: "Hello, ada! This is your 3rd visit."; and
+tells how many times a name has visited, without counting. It is small, but laid out as an
+application grows, in layers, each with one example of its tests: a value object, a use case that
+changes something, one that only reads through a read model of its own.
 
 ```text
 src/Domain/               the model, and the interfaces of what it needs
+  VisitorName.php         a value object: from() gives a valid name or InvalidName (a domain error)
   Visits.php              where visits are counted (an interface)
   Greeting.php            a visitor greeted, with their visit's ordinal
 src/Application/Visit/    a use case: a command in, a domain result or domain errors out; no HTTP, no console
   Visit.php               its pipeline: check the name, count the visit
-  Data/ Component/ Error/ its command (Visitor), its steps, its domain error (InvalidName)
-src/Infrastructure/       adapters of the domain's interfaces
-  InMemoryVisits.php      for the application tests
-  FileVisits.php          a JSON file, what the application runs on
+  Data/ Component/        its command (Visitor), its steps
+src/Application/VisitsOf/ a use case that only reads
+  ReadModel/              what it reads through (VisitCounts) and what that gives (VisitCount)
+src/Infrastructure/       adapters of the domain's interfaces and of the read models
+  InMemoryVisits.php      for the application tests: counts, and reads the counts back
+  FileVisits.php          a JSON file, what the application runs on: the same, from the file
 src/Presentation/Http/    the way in over HTTP
   Api.php                 the application: its endpoints, then what is left answered (404, 500)
+  Answer/                 answers several endpoints use (422 for a name)
   Visit/                  POST /visits: the request read into the command, the use case, the answers
+  VisitsOf/               GET /visits/{name}
 src/Presentation/Cli/     the way in on the command line
   Cli.php                 the console commands, listed
+  Answer/                 answers several commands use
   Visit/                  app:visit <name>: its input, the use case, the Outcome
-features/visit.feature    the business rules of the Visit use case, as scenarios
+  VisitsOf/               app:visits <name>
+features/                 the business rules of each use case, as scenarios
 tests/                    the five kinds of tests (see Testing)
 config/services.php       how to build what the container can't: an interface's class, a class built from settings
 public/index.php          the front controller: boots the project, answers the request (not edited)
@@ -111,7 +122,11 @@ Five kinds, each proving one thing, each with its example:
    in-memory adapter goes in `tests/TestContainer.php`.
 2. Write the use case in `src/Application/<UseCase>/`: its command in `Data/`, its steps in
    `Component/` (small classes taking a value and giving the next, or a domain error), its domain
-   errors in `Error/`, and the pipeline. What a step needs comes in through its constructor: an
+   errors in `Error/`, and the pipeline. A value with a rule is a value object in the domain
+   (`VisitorName::from()`), and the step that checks it parses it. A use case that only reads
+   reads through a read model of its own in `ReadModel/` (an interface and the object it gives,
+   made for what is shown), implemented from the same store; `tests/TestContainer.php` gives it
+   the same in-memory store as the write side. What a step needs comes in through its constructor: an
    interface of the domain, its adapters in `src/Infrastructure/` (an in-memory one for the
    application tests, the real one in `config/services.php`, a contract test for both).
 3. Give it a way in, with a port test: an endpoint, a command, or both.
@@ -132,8 +147,8 @@ Five kinds, each proving one thing, each with its example:
    `#[Argument]` or `#[Option]` (Symfony's attributes; `NoInput` when it takes none).
 2. Write the command as a class marked `#[Command('group:name', 'what it does')]`. `__invoke()`
    returns its flow from the input class, read into the use case's command, the use case, ending
-   with an `LastResult`: what to print, and the exit code.
-3. Answer every error it can give with an `LastResult` (`->pipeError(...)`), `SomethingBroke`
+   with an `Outcome`: what to print, and the exit code.
+3. Answer every error it can give with an `Outcome` (`->pipeError(...)`), `SomethingBroke`
    last. PHPStan names any error left.
 4. List it in `src/Presentation/Cli/Cli.php`; its port test in `tests/Ports/Cli/`.
 

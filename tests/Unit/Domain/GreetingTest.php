@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Domain;
 
 use App\Domain\Greeting;
+use App\Tests\TestName;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -32,6 +33,6 @@ final class GreetingTest extends TestCase
     #[DataProvider('visits')]
     public function testTheVisitIsNamedByItsOrdinal(int $visit, string $ordinal): void
     {
-        self::assertSame("Hello, ada! This is your $ordinal visit.", new Greeting('ada', $visit)->text());
+        self::assertSame("Hello, ada! This is your $ordinal visit.", new Greeting(TestName::of('ada'), $visit)->text());
     }
 }
