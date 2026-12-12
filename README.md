@@ -143,7 +143,7 @@ Five kinds, each proving one thing, each with its example:
 vendor/bin/behat             # the application tests: features/
 vendor/bin/phpunit           # the unit, port, contract and end-to-end tests
 vendor/bin/phpstan analyse   # level max: Turnout's extension (errors left, routes' parameters), the layers, strict rules
-vendor/bin/phpcs             # code style (PSR-12); vendor/bin/phpcbf fixes it
+vendor/bin/phpcs             # code style (PSR-12, classes imported with use); vendor/bin/phpcbf fixes it
 composer audit --locked      # the locked dependencies against the security advisories
 ```
 

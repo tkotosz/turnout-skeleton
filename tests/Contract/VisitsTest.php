@@ -7,6 +7,7 @@ namespace App\Tests\Contract;
 use App\Domain\Visits;
 use App\Infrastructure\FileVisits;
 use App\Infrastructure\InMemoryVisits;
+use Closure;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -22,7 +23,7 @@ final class VisitsTest extends TestCase
     /** @var list<string> files made by the tests, removed after each */
     private static array $files = [];
 
-    /** @return iterable<string, array{\Closure(): Visits}> */
+    /** @return iterable<string, array{Closure(): Visits}> */
     public static function adapters(): iterable
     {
         yield 'in memory' => [static fn (): Visits => new InMemoryVisits()];
@@ -39,25 +40,25 @@ final class VisitsTest extends TestCase
         self::$files = [];
     }
 
-    /** @param \Closure(): Visits $adapter */
+    /** @param Closure(): Visits $adapter */
     #[DataProvider('adapters')]
-    public function testAFirstVisitIsNumber1(\Closure $adapter): void
+    public function testAFirstVisitIsNumber1(Closure $adapter): void
     {
         self::assertSame(1, $adapter()->count('ada'));
     }
 
-    /** @param \Closure(): Visits $adapter */
+    /** @param Closure(): Visits $adapter */
     #[DataProvider('adapters')]
-    public function testEachVisitIsTheNextNumber(\Closure $adapter): void
+    public function testEachVisitIsTheNextNumber(Closure $adapter): void
     {
         $visits = $adapter();
 
         self::assertSame([1, 2, 3], [$visits->count('ada'), $visits->count('ada'), $visits->count('ada')]);
     }
 
-    /** @param \Closure(): Visits $adapter */
+    /** @param Closure(): Visits $adapter */
     #[DataProvider('adapters')]
-    public function testEachNameIsCountedOnItsOwn(\Closure $adapter): void
+    public function testEachNameIsCountedOnItsOwn(Closure $adapter): void
     {
         $visits = $adapter();
         $visits->count('ada');
@@ -66,9 +67,9 @@ final class VisitsTest extends TestCase
         self::assertSame([1, 3], [$visits->count('alan'), $visits->count('ada')]);
     }
 
-    /** @param \Closure(): Visits $adapter */
+    /** @param Closure(): Visits $adapter */
     #[DataProvider('adapters')]
-    public function testNamesDifferingInCaseAreDifferentNames(\Closure $adapter): void
+    public function testNamesDifferingInCaseAreDifferentNames(Closure $adapter): void
     {
         $visits = $adapter();
         $visits->count('ada');

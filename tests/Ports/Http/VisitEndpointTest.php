@@ -10,6 +10,7 @@ use App\Application\Visit\Visit;
 use App\Domain\Greeting;
 use App\Presentation\Http\Visit\VisitEndpoint;
 use App\Tests\TestContainer;
+use LogicException;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ServerRequestInterface;
 use Turnout\Pipeline\NotAccepted;
@@ -77,7 +78,7 @@ final class VisitEndpointTest extends TestCase
 
         self::assertInstanceOf(NotAccepted::class, self::send(Requests::get('/visits'), $visit));
         self::assertInstanceOf(NotAccepted::class, self::send(Requests::form('/elsewhere', ['name' => 'ada']), $visit));
-        $this->expectException(\LogicException::class);
+        $this->expectException(LogicException::class);
         $visit->received(); // the use case was never reached
     }
 

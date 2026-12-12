@@ -47,4 +47,5 @@ See `README.md` for how it is laid out, run and checked.
   (`composer audit --locked`), weekly too.
 - Check every change with `vendor/bin/behat --strict`, `vendor/bin/phpunit`,
   `vendor/bin/phpstan analyse` (level max, strict rules, the layers) and `vendor/bin/phpcs`
-  (PSR-12; `vendor/bin/phpcbf` fixes what it reports, long lines are wrapped by hand).
+  (PSR-12, and classes imported with `use`, root-namespace ones too: `use RuntimeException;`, never
+  `\RuntimeException`; `vendor/bin/phpcbf` fixes what it reports, long lines are wrapped by hand).
