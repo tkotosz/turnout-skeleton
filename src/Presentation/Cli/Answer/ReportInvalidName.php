@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Presentation\Cli\Visit;
+namespace App\Presentation\Cli\Answer;
 
-use App\Application\Visit\Error\InvalidName;
+use App\Domain\InvalidName;
 use Tkotosz\NoThrow\NoThrow;
 use Turnout\Console\Outcome;
 

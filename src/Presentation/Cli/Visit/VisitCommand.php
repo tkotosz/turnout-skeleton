@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Presentation\Cli\Visit;
 
 use App\Application\Visit\Visit;
+use App\Presentation\Cli\Answer\ReportInvalidName;
 use Turnout\Console\Command;
 use Turnout\Console\Outcome;
 use Turnout\Console\SomethingBroke;

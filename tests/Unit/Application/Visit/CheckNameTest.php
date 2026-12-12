@@ -6,41 +6,16 @@ namespace App\Tests\Unit\Application\Visit;
 
 use App\Application\Visit\Component\CheckName;
 use App\Application\Visit\Data\Visitor;
-use App\Application\Visit\Error\InvalidName;
-use PHPUnit\Framework\Attributes\DataProvider;
+use App\Domain\InvalidName;
+use App\Tests\TestName;
 use PHPUnit\Framework\TestCase;
 
-/** A unit test: the name check's edges, below what features/visit.feature shows. */
+/** The visit's name check: the visitor's name made a VisitorName (its rule is the value's, tested there). */
 final class CheckNameTest extends TestCase
 {
-    /** @return iterable<string, array{string}> */
-    public static function names(): iterable
+    public function testTheNameGivenIsMadeAVisitorNameOrRefused(): void
     {
-        yield 'one letter' => ['a'];
-        yield '50 letters' => [str_repeat('a', 50)];
-        yield 'letters of another alphabet' => ['Ádám'];
-    }
-
-    /** @return iterable<string, array{string}> */
-    public static function notNames(): iterable
-    {
-        yield 'nothing' => [''];
-        yield '51 letters' => [str_repeat('a', 51)];
-        yield 'a space' => ['ada lovelace'];
-        yield 'a digit' => ['r2d2'];
-        yield 'a line break after it' => ["ada\n"];
-        yield 'not UTF-8' => ["ad\xC3"];
-    }
-
-    #[DataProvider('names')]
-    public function testANameOf1To50LettersIsKept(string $name): void
-    {
-        self::assertSame($name, new CheckName()(new Visitor($name)));
-    }
-
-    #[DataProvider('notNames')]
-    public function testAnythingElseIsRefused(string $name): void
-    {
-        self::assertEquals(new InvalidName($name), new CheckName()(new Visitor($name)));
+        self::assertEquals(TestName::of('ada'), new CheckName()(new Visitor('ada')));
+        self::assertEquals(new InvalidName('r2d2'), new CheckName()(new Visitor('r2d2')));
     }
 }

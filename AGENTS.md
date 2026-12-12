@@ -4,7 +4,8 @@ See `README.md` for how it is laid out, run and checked.
 
 - Layers: `src/Domain/` (the model, the interfaces of what it needs), `src/Application/<UseCase>/`
   (a use case: a command in, a domain result or domain errors out; `Data/`, `Component/`,
-  `Error/`), `src/Infrastructure/` (adapters of the domain's interfaces), and the ways in,
+  `Error/`, and `ReadModel/` for one that only reads), `src/Infrastructure/` (adapters of the
+  domain's interfaces and of the read models, listed in the adapters' phpat rule), and the ways in,
   `src/Presentation/Http/` and `src/Presentation/Cli/`. Dependencies point inward, checked by
   PHPStan (`tests/Architecture/Layers.php`, phpat): what the inner layers may use is listed;
   a package or PHP class a layer needs is added there, on purpose.
@@ -17,10 +18,13 @@ See `README.md` for how it is laid out, run and checked.
   by class (`->pipe(CountVisit::class)`). The kernel has the container make every class named; a
   class's dependencies go in its own constructor, never passed along.
 - A console command is marked `#[Command('group:name', …)]`: from its input class (constructor
-  parameters marked `#[Argument]` / `#[Option]`) to an `LastResult`, every error answered
+  parameters marked `#[Argument]` / `#[Option]`) to an `Outcome`, every error answered
   (`SomethingBroke` last).
 - Steps are small classes with typed `__invoke()`. A domain error is a value returned, never an
   exception thrown.
+- A value with a rule is a value object (`VisitorName`: a private constructor, `from()` giving the
+  value or a domain error, `asString()`, `equals()`); what holds one holds a valid one. Every
+  dependency is required: no optional constructor argument with a default object.
 - PHP's functions that fail by returning `false` are called as their `Safe\` versions
   (`use function Safe\fopen;`); PHPStan reports one that isn't. An adapter catches Safe's
   exceptions and throws what its interface promises. Where `false` is an answer, PHP's own

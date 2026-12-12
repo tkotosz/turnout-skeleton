@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Tests\Application;
 
 use App\Application\Visit\Data\Visitor;
-use App\Application\Visit\Error\InvalidName;
 use App\Application\Visit\Visit;
 use App\Domain\Greeting;
+use App\Domain\InvalidName;
 use Behat\Behat\Context\Context;
 use Behat\Step\Then;
 use Behat\Step\When;
@@ -37,7 +37,7 @@ final class VisitContext implements Context
     {
         $greeted = $this->lastResult->value;
         Assert::isInstanceOf($greeted, Greeting::class);
-        Assert::same($greeted->name, $name);
+        Assert::same($greeted->name->asString(), $name);
         Assert::same($greeted->text(), $greeting);
     }
 

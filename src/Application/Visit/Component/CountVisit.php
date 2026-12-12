@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Application\Visit\Component;
 
 use App\Domain\Greeting;
+use App\Domain\VisitorName;
 use App\Domain\Visits;
 
 /** The visit counted, and the visitor greeted with its number. The store can be down: that throws. */
@@ -14,8 +15,7 @@ final readonly class CountVisit
     {
     }
 
-    /** @param non-empty-string $name */
-    public function __invoke(string $name): Greeting
+    public function __invoke(VisitorName $name): Greeting
     {
         return new Greeting($name, $this->visits->count($name));
     }

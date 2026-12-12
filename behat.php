@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Tests\Application\VisitContext;
 use App\Tests\Application\VisitsContext;
+use App\Tests\Application\VisitsOfContext;
 use App\Tests\TestContainer;
 use Behat\Config\Config;
 use Behat\Config\Profile;
@@ -22,6 +23,7 @@ return new Config()->withProfile(
         ])->withContexts(
             VisitsContext::class,
             VisitContext::class,
+            VisitsOfContext::class,
         ),
     ),
 );

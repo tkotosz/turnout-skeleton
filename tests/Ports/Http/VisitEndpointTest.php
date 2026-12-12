@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace App\Tests\Ports\Http;
 
 use App\Application\Visit\Data\Visitor;
-use App\Application\Visit\Error\InvalidName;
 use App\Application\Visit\Visit;
 use App\Domain\Greeting;
+use App\Domain\InvalidName;
 use App\Presentation\Http\Visit\VisitEndpoint;
 use App\Tests\TestContainer;
+use App\Tests\TestName;
 use LogicException;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ServerRequestInterface;
@@ -29,7 +30,7 @@ final class VisitEndpointTest extends TestCase
 {
     public function testAFormIsReadIntoTheVisitor(): void
     {
-        $visit = StandIn::giving(new Greeting('ada', 1));
+        $visit = StandIn::giving(new Greeting(TestName::of('ada'), 1));
 
         self::send(Requests::form('/visits', ['name' => 'ada']), $visit);
 
@@ -38,7 +39,7 @@ final class VisitEndpointTest extends TestCase
 
     public function testJsonIsReadIntoTheVisitorToo(): void
     {
-        $visit = StandIn::giving(new Greeting('ada', 1));
+        $visit = StandIn::giving(new Greeting(TestName::of('ada'), 1));
 
         self::send(Requests::json('/visits', ['name' => 'ada']), $visit);
 
@@ -56,7 +57,9 @@ final class VisitEndpointTest extends TestCase
 
     public function testTheGreetingIsAnswered201(): void
     {
-        $answer = self::send(Requests::form('/visits', ['name' => 'ada']), StandIn::giving(new Greeting('ada', 3)));
+        $greeting = StandIn::giving(new Greeting(TestName::of('ada'), 3));
+
+        $answer = self::send(Requests::form('/visits', ['name' => 'ada']), $greeting);
 
         self::assertSame(201, Responses::status($answer));
         self::assertSame(['greeting' => 'Hello, ada! This is your 3rd visit.', 'visit' => 3], Responses::json($answer));
@@ -74,7 +77,7 @@ final class VisitEndpointTest extends TestCase
 
     public function testOtherRequestsAreNotThisEndpoints(): void
     {
-        $visit = StandIn::giving(new Greeting('ada', 1));
+        $visit = StandIn::giving(new Greeting(TestName::of('ada'), 1));
 
         self::assertInstanceOf(NotAccepted::class, self::send(Requests::get('/visits'), $visit));
         self::assertInstanceOf(NotAccepted::class, self::send(Requests::form('/elsewhere', ['name' => 'ada']), $visit));

@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace App\Tests\Ports\Cli;
 
 use App\Application\Visit\Data\Visitor;
-use App\Application\Visit\Error\InvalidName;
 use App\Application\Visit\Visit;
 use App\Domain\Greeting;
+use App\Domain\InvalidName;
 use App\Presentation\Cli\Visit\VisitCommand;
 use App\Presentation\Cli\Visit\VisitInput;
 use App\Tests\TestContainer;
+use App\Tests\TestName;
 use PHPUnit\Framework\TestCase;
 use Turnout\Console\Outcome;
 use Turnout\Pipelines;
@@ -25,7 +26,7 @@ final class VisitCommandTest extends TestCase
 {
     public function testTheInputIsReadIntoTheVisitor(): void
     {
-        $visit = StandIn::giving(new Greeting('ada', 1));
+        $visit = StandIn::giving(new Greeting(TestName::of('ada'), 1));
 
         self::visit(new VisitInput('ada'), $visit);
 
@@ -36,7 +37,7 @@ final class VisitCommandTest extends TestCase
     {
         self::assertEquals(
             Outcome::text('Hello, ada! This is your 2nd visit.'),
-            self::visit(new VisitInput('ada'), StandIn::giving(new Greeting('ada', 2))),
+            self::visit(new VisitInput('ada'), StandIn::giving(new Greeting(TestName::of('ada'), 2))),
         );
     }
 

@@ -11,7 +11,7 @@ use Turnout\Http\Respond;
 /** 201: the visit counted, `{"greeting": "Hello, ada! This is your 3rd visit.", "visit": 3}`. */
 final readonly class RespondGreeting
 {
-    public function __construct(private Respond $respond = new Respond())
+    public function __construct(private Respond $respond)
     {
     }
 

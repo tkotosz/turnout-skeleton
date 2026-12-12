@@ -7,8 +7,8 @@ namespace App\Application\Visit;
 use App\Application\Visit\Component\CheckName;
 use App\Application\Visit\Component\CountVisit;
 use App\Application\Visit\Data\Visitor;
-use App\Application\Visit\Error\InvalidName;
 use App\Domain\Greeting;
+use App\Domain\InvalidName;
 use Turnout\Pipeline\BrokenPipe;
 use Turnout\Pipeline\Pipeline;
 

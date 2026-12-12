@@ -11,14 +11,14 @@ final readonly class Greeting
 {
     /** @param int<1, max> $visit */
     #[NoThrow]
-    public function __construct(public string $name, public int $visit)
+    public function __construct(public VisitorName $name, public int $visit)
     {
     }
 
     #[NoThrow]
     public function text(): string
     {
-        return "Hello, $this->name! This is your " . self::ordinal($this->visit) . ' visit.';
+        return "Hello, {$this->name->asString()}! This is your " . self::ordinal($this->visit) . ' visit.';
     }
 
     /** 1st, 2nd, 3rd, 4th, ..., 11th, 12th, 13th, ..., 21st, 22nd, 23rd, ... */
