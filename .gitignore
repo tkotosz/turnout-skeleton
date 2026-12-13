@@ -3,3 +3,4 @@ vendor/
 var/
 /.env.local
 /.env.*.local
+.phpactor.json
