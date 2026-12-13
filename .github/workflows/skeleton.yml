@@ -1,4 +1,4 @@
-# The skeleton's own test: a project created from it, beside the packages it takes, passing the
+# The skeleton's own test: a project created from it, its packages from Packagist, passing the
 # checks an application's CI (ci.yml) runs. Not an application's: export-ignored, and removed from
 # a project created from a folder (composer.json's post-create-project-cmd).
 name: Skeleton
@@ -30,28 +30,10 @@ jobs:
       matrix:
         # every PHP version composer.json allows (>=8.4)
         php: ['8.4', '8.5', '8.6']
-    # the skeleton and, beside it, the packages it takes: composer.json's path repositories, until
-    # they are published
     steps:
       - uses: actions/checkout@v7
         with:
           path: skeleton
-
-      - uses: actions/checkout@v7
-        with:
-          repository: ${{ github.repository_owner }}/turnout-pipeline
-          path: pipeline
-
-      - uses: actions/checkout@v7
-        with:
-          repository: ${{ github.repository_owner }}/turnout
-          path: turnout
-
-      - uses: actions/checkout@v7
-        with:
-          repository: ${{ github.repository_owner }}/turnout-phpstan
-          path: phpstan-extension
-
 
       - uses: shivammathur/setup-php@v2
         with:
@@ -63,8 +45,7 @@ jobs:
         working-directory: skeleton
         run: composer validate --strict
 
-      # a project made from the skeleton, as an application starts: beside the packages, so the
-      # path repositories resolve
+      # a project made from this commit of the skeleton, as an application starts
       - name: Create a project from the skeleton
         run: |
           composer create-project tkotosz/turnout-skeleton my-api --no-interaction --no-progress --stability dev --repository '{"type": "path", "url": "skeleton", "options": {"symlink": false}}'
@@ -105,27 +86,11 @@ jobs:
     name: Code style
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    # as the tests: a project made from the skeleton, beside the packages it takes
+    # as the tests: a project made from the skeleton
     steps:
       - uses: actions/checkout@v7
         with:
           path: skeleton
-
-      - uses: actions/checkout@v7
-        with:
-          repository: ${{ github.repository_owner }}/turnout-pipeline
-          path: pipeline
-
-      - uses: actions/checkout@v7
-        with:
-          repository: ${{ github.repository_owner }}/turnout
-          path: turnout
-
-      - uses: actions/checkout@v7
-        with:
-          repository: ${{ github.repository_owner }}/turnout-phpstan
-          path: phpstan-extension
-
 
       - uses: shivammathur/setup-php@v2
         with:
