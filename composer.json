@@ -44,10 +44,10 @@
     },
     "scripts": {
         "post-create-project-cmd": [
-            "@php -r \"foreach (['.github/workflows/skeleton.yml', '.gitattributes'] as \\$f) { if (is_file(\\$f)) { unlink(\\$f); } }\""
+            "@php -r \"foreach (['.github/workflows/skeleton.yml', '.github/workflows/dependabot-auto-merge.yml', '.github/workflows/dependabot-checks-failed.yml', '.gitattributes'] as \\$f) { if (is_file(\\$f)) { unlink(\\$f); } }\""
         ]
     },
     "scripts-descriptions": {
-        "post-create-project-cmd": "Removes the skeleton's own files: its test workflow and .gitattributes"
+        "post-create-project-cmd": "Removes the skeleton's own files: its test workflow, its Dependabot workflows and .gitattributes"
     }
 }
