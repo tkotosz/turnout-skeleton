@@ -15,6 +15,10 @@
         {
             "type": "path",
             "url": "../phpstan-extension"
+        },
+        {
+            "type": "path",
+            "url": "../viewer"
         }
     ],
     "require": {
@@ -36,6 +40,7 @@
         "squizlabs/php_codesniffer": "^4.0",
         "thecodingmachine/phpstan-safe-rule": "^1.5",
         "tkotosz/turnout-phpstan": "dev-main",
+        "tkotosz/turnout-viewer": "dev-main",
         "webmozart/assert": "^2.0"
     },
     "minimum-stability": "dev",
