@@ -29,6 +29,12 @@ values (requests and responses as data), anything named like a secret (`password
 kept, without values. What breaks is also logged, a line on the error output. Both are set in
 `config/services.php`.
 
+For the monitoring (Grafana, Datadog, New Relic, …), the runs can be sent as OpenTelemetry spans
+too, one for every run and each of its stages, with
+[tkotosz/turnout-opentelemetry](https://github.com/tkotosz/turnout-opentelemetry):
+`config/services.php` has the definition to uncomment, and the packages to require; the `OTEL_*`
+variables say where the spans go.
+
 ## Where things go
 
 The example greets a visitor and counts the visits: "Hello, ada! This is your 3rd visit."; and
