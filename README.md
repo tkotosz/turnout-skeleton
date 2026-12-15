@@ -19,6 +19,11 @@ vendor/bin/turnout view --editor vscode   # the same, a step's file opening in V
 vendor/bin/turnout list      # the framework's tools and the application's console commands
 ```
 
+`vendor/bin/turnout shell` (Turnout's next release; PsySH, `psy/psysh`, is required for
+development) opens a prompt on the booted application, its services at hand: on its own
+container, `config/services.php` with the development data; with `--services tests/services.php`,
+on the test container's definitions laid over it (the in-memory adapters).
+
 Where it runs is `APP_ENV`: `.env` (committed) says `dev`; a machine's own settings go in
 `.env.local` (not committed), and a server sets real environment variables, which always win.
 With no `APP_ENV`, it is `prod`. The visits are counted in `VISITS_FILE` (`var/visits.json`).
