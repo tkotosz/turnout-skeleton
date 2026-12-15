@@ -96,6 +96,25 @@ final class VisitsTest extends TestCase
         self::assertEquals(new VisitCount('ada', 2), $visits->of(TestName::of('ada')), 'reading counts nothing');
     }
 
+    /** @param Closure(): (Visits&VisitCounts) $adapter */
+    #[DataProvider('adapters')]
+    public function testEveryNameCountedIsKept(Closure $adapter): void
+    {
+        $visits = $adapter();
+        $visits->count(TestName::of('ada'));
+        $visits->count(TestName::of('alan'));
+        $visits->count(TestName::of('grace'));
+
+        self::assertSame(
+            [1, 1, 1],
+            [
+                $visits->of(TestName::of('ada'))->visits,
+                $visits->of(TestName::of('alan'))->visits,
+                $visits->of(TestName::of('grace'))->visits,
+            ],
+        );
+    }
+
     private static function file(): string
     {
         return self::$files[] = sys_get_temp_dir() . '/visits-' . bin2hex(random_bytes(6)) . '.json';
