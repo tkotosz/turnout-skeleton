@@ -113,6 +113,11 @@ Five kinds, each proving one thing, each with its example:
   data provider, for the in-memory adapter and the real one.
 - **End to end, a few on purpose**: one request and one command through the booted kernel.
 
+The conventions above are checked too (`tests/Architecture/ConventionsTest.php`, run by PHPUnit):
+every use case has its feature and its context, every context is listed in `behat.php`, every
+endpoint is named in `Api` and every command in `Cli`, and each has its port test. A failure names
+the file to add or the line to write. A project that drops a convention deletes its test.
+
 ## Adding a use case
 
 1. Write its scenarios first, in a new `features/<use_case>.feature`, its rules at the top, and
@@ -156,7 +161,7 @@ Five kinds, each proving one thing, each with its example:
 
 ```sh
 vendor/bin/behat             # the application tests: features/
-vendor/bin/phpunit           # the unit, port, contract and end-to-end tests
+vendor/bin/phpunit           # the unit, port, contract and end-to-end tests, and the conventions
 vendor/bin/phpstan analyse   # level max: Turnout's extension (errors left, routes' parameters), the layers, strict rules
 vendor/bin/phpcs             # code style (PSR-12, classes imported with use); vendor/bin/phpcbf fixes it
 composer audit --locked      # the locked dependencies against the security advisories
