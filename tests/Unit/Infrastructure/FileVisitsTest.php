@@ -75,15 +75,18 @@ final class FileVisitsTest extends TestCase
         $visits = new FileVisits($this->file);
         $mine = 0;
         $seen = [];
-        while ($mine < 300 || proc_get_status($other)['running']) {
+        $exitCode = null; // the other process's, given once: by the first look after it ended
+        while ($mine < 300 || $exitCode === null) {
             $visits->count(TestName::of('ada'));
             ++$mine;
             $seen[] = $visits->of(TestName::of('ada'))->visits;
+            $status = proc_get_status($other);
+            if (!$status['running'] && $exitCode === null) {
+                $exitCode = $status['exitcode'];
+            }
         }
 
-        // PHP's own, to go with proc_open(): its -1 is a failure the assertion says
-        // @phpstan-ignore theCodingMachineSafe.function
-        self::assertSame(0, proc_close($other));
+        self::assertSame(0, $exitCode, 'the other process counted its 300');
         self::assertSame($mine + 300, $visits->of(TestName::of('ada'))->visits, 'no visit lost');
         self::assertSame([], array_filter($seen, static fn (int $count): bool => $count < 1), 'never read mid-write');
     }
