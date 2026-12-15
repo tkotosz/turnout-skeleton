@@ -43,4 +43,19 @@ return [
 
     // what breaks, logged: a line on the error output (any PSR-3 logger does, Monolog for one)
     LoggerInterface::class => static fn (): LoggerInterface => new StreamLogger(),
+
+    // the runs in the monitoring, with OpenTelemetry: a span for every run and each of its stages,
+    // sent where the OTEL_* variables say (OTEL_SERVICE_NAME, OTEL_TRACES_EXPORTER=otlp,
+    // OTEL_EXPORTER_OTLP_ENDPOINT, …; OTEL_TRACES_EXPORTER=none sends nothing). The application
+    // brings the SDK and its exporter: `composer require tkotosz/turnout-opentelemetry
+    // open-telemetry/sdk open-telemetry/exporter-otlp`, then this, with its use lines
+    // (OpenTelemetry\SDK\Common\Util\ShutdownHandler, OpenTelemetry\SDK\Trace\TracerProviderFactory,
+    // Turnout\OpenTelemetry\Spans, Turnout\Pipeline\Observer). See turnout-opentelemetry's docs.
+    // Observer::class => static function (): Observer {
+    //     $provider = new TracerProviderFactory()->create();
+    //     // spans are sent in batches: the last ones when PHP ends
+    //     ShutdownHandler::register($provider->shutdown(...));
+    //
+    //     return new Spans($provider->getTracer('turnout'));
+    // },
 ];

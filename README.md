@@ -19,6 +19,11 @@ vendor/bin/turnout view --editor vscode   # the same, a step's file opening in V
 vendor/bin/turnout list      # the framework's tools and the application's console commands
 ```
 
+`vendor/bin/turnout shell` (Turnout's next release; PsySH, `psy/psysh`, is required for
+development) opens a prompt on the booted application, its services at hand: on its own
+container, `config/services.php` with the development data; with `--services tests/services.php`,
+on the test container's definitions laid over it (the in-memory adapters).
+
 Where it runs is `APP_ENV`: `.env` (committed) says `dev`; a machine's own settings go in
 `.env.local` (not committed), and a server sets real environment variables, which always win.
 With no `APP_ENV`, it is `prod`. The visits are counted in `VISITS_FILE` (`var/visits.json`).
@@ -28,6 +33,12 @@ values (requests and responses as data), anything named like a secret (`password
 `Authorization`, `Cookie`, …) kept as `***`. Elsewhere only the runs where something broke are
 kept, without values. What breaks is also logged, a line on the error output. Both are set in
 `config/services.php`.
+
+For the monitoring (Grafana, Datadog, New Relic, …), the runs can be sent as OpenTelemetry spans
+too, one for every run and each of its stages, with
+[tkotosz/turnout-opentelemetry](https://github.com/tkotosz/turnout-opentelemetry):
+`config/services.php` has the definition to uncomment, and the packages to require; the `OTEL_*`
+variables say where the spans go.
 
 ## Where things go
 
@@ -61,6 +72,7 @@ src/Presentation/Cli/     the way in on the command line
   VisitsOf/               app:visits <name>
 features/                 the business rules of each use case, as scenarios
 tests/                    the five kinds of tests (see Testing)
+tests/services.php        the test container: what differs from config/services.php (the in-memory adapters)
 config/services.php       how to build what the container can't: an interface's class, a class built from settings
 public/index.php          the front controller: boots the project, answers the request (not edited)
 .env                      where it runs (APP_ENV=dev), where visits are counted; .env.local for a machine's own
@@ -96,7 +108,7 @@ Five kinds, each proving one thing, each with its example:
 - **The business rules are the features'**: scenarios in the business's words, no HTTP, no
   console, run through the use cases (one Behat suite, `application`) on the application's own
   container with the in-memory adapters swapped in (`tests/TestContainer.php`, made anew for each
-  scenario). One feature per use case, and one context per use case
+  scenario, from `config/services.php` with `tests/services.php` laid over it: only what differs). One feature per use case, and one context per use case
   (`tests/Application/VisitContext.php`: the `When` that runs it, the `Then`s about its answer);
   steps more than one feature uses go in a shared context named after what it sets up
   (`VisitsContext`), and what the last use case gave goes in `LastResult`, so any context can check
@@ -113,6 +125,27 @@ Five kinds, each proving one thing, each with its example:
   data provider, for the in-memory adapter and the real one.
 - **End to end, a few on purpose**: one request and one command through the booted kernel.
 
+### Example runs
+
+The application tests run every use case on chosen inputs and a known state. Kept, their runs are
+examples: one for each example of a business rule, replayed in the viewer on the board of the use
+case they ran, labeled with the scenario's title (`Visit › Each visit is counted`; a scenario
+outline's row adds its values: `(name: "r2d2")`). They are kept on demand only, never in a plain
+test run (CI included):
+
+```sh
+TURNOUT_EXAMPLES=1 vendor/bin/behat     # the example runs kept in var/examples/
+vendor/bin/turnout runs --examples      # listed, one line each
+vendor/bin/turnout view                 # replayed on the boards, apart from the runs that happened
+```
+
+`TURNOUT_EXAMPLES` set to anything else than `1` names the folder to keep them in, relative to the
+project unless absolute (`vendor/bin/turnout runs --traces <folder>` lists them). The test
+container's `Traces` keeps them (`tests/services.php`): every run, with its values (test data
+only). `ExampleContext`, a shared context with no steps, empties the folder before the suite, so
+it holds the examples of the last run only, and writes each scenario's title in `CurrentExample`,
+which the `Traces` reads as the runs' label.
+
 The conventions above are checked too (`tests/Architecture/ConventionsTest.php`, run by PHPUnit):
 every use case has its feature and its context, every context is listed in `behat.php`, every
 endpoint is named in `Api` and every command in `Cli`, and each has its port test. A failure names
@@ -124,13 +157,13 @@ the file to add or the line to write. A project that drops a convention deletes 
    the steps they need in a new `tests/Application/<UseCase>Context.php`, listed in `behat.php`.
    Its `When` runs the use case and keeps the result in `LastResult`. Steps another feature already
    has are reused; one a second feature needs moves to a shared context. A new interface's
-   in-memory adapter goes in `tests/TestContainer.php`.
+   in-memory adapter goes in `tests/services.php`.
 2. Write the use case in `src/Application/<UseCase>/`: its command in `Data/`, its steps in
    `Component/` (small classes taking a value and giving the next, or a domain error), its domain
    errors in `Error/`, and the pipeline. A value with a rule is a value object in the domain
    (`VisitorName::from()`), and the step that checks it parses it. A use case that only reads
    reads through a read model of its own in `ReadModel/` (an interface and the object it gives,
-   made for what is shown), implemented from the same store; `tests/TestContainer.php` gives it
+   made for what is shown), implemented from the same store; `tests/services.php` gives it
    the same in-memory store as the write side. What a step needs comes in through its constructor: an
    interface of the domain, its adapters in `src/Infrastructure/` (an in-memory one for the
    application tests, the real one in `config/services.php`, a contract test for both).
