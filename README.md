@@ -61,6 +61,7 @@ src/Presentation/Cli/     the way in on the command line
   VisitsOf/               app:visits <name>
 features/                 the business rules of each use case, as scenarios
 tests/                    the five kinds of tests (see Testing)
+tests/services.php        the test container: what differs from config/services.php (the in-memory adapters)
 config/services.php       how to build what the container can't: an interface's class, a class built from settings
 public/index.php          the front controller: boots the project, answers the request (not edited)
 .env                      where it runs (APP_ENV=dev), where visits are counted; .env.local for a machine's own
@@ -96,7 +97,7 @@ Five kinds, each proving one thing, each with its example:
 - **The business rules are the features'**: scenarios in the business's words, no HTTP, no
   console, run through the use cases (one Behat suite, `application`) on the application's own
   container with the in-memory adapters swapped in (`tests/TestContainer.php`, made anew for each
-  scenario). One feature per use case, and one context per use case
+  scenario, from `config/services.php` with `tests/services.php` laid over it: only what differs). One feature per use case, and one context per use case
   (`tests/Application/VisitContext.php`: the `When` that runs it, the `Then`s about its answer);
   steps more than one feature uses go in a shared context named after what it sets up
   (`VisitsContext`), and what the last use case gave goes in `LastResult`, so any context can check
@@ -124,13 +125,13 @@ the file to add or the line to write. A project that drops a convention deletes 
    the steps they need in a new `tests/Application/<UseCase>Context.php`, listed in `behat.php`.
    Its `When` runs the use case and keeps the result in `LastResult`. Steps another feature already
    has are reused; one a second feature needs moves to a shared context. A new interface's
-   in-memory adapter goes in `tests/TestContainer.php`.
+   in-memory adapter goes in `tests/services.php`.
 2. Write the use case in `src/Application/<UseCase>/`: its command in `Data/`, its steps in
    `Component/` (small classes taking a value and giving the next, or a domain error), its domain
    errors in `Error/`, and the pipeline. A value with a rule is a value object in the domain
    (`VisitorName::from()`), and the step that checks it parses it. A use case that only reads
    reads through a read model of its own in `ReadModel/` (an interface and the object it gives,
-   made for what is shown), implemented from the same store; `tests/TestContainer.php` gives it
+   made for what is shown), implemented from the same store; `tests/services.php` gives it
    the same in-memory store as the write side. What a step needs comes in through its constructor: an
    interface of the domain, its adapters in `src/Infrastructure/` (an in-memory one for the
    application tests, the real one in `config/services.php`, a contract test for both).

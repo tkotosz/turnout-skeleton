@@ -33,7 +33,8 @@ See `README.md` for how it is laid out, run and checked.
   it can't build: an interface's class, a class built from settings.
 - Tests, five kinds, one example of each to copy (README "Testing"):
   - business rules only as scenarios in `features/` (Behat, the `application` suite: the use
-    cases on the application's container with the in-memory adapters, `tests/TestContainer.php`),
+    cases on the application's container with the in-memory adapters, `tests/TestContainer.php`
+    booting it with `tests/services.php`: only what differs from `config/services.php`),
     in the business's words; one feature and one context per use case (`tests/Application/`),
     shared contexts for steps more than one feature uses, the last use case's result in
     `LastResult`, every context listed in `behat.php`; no base contexts; contexts take services as
