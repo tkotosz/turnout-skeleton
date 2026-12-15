@@ -7,7 +7,7 @@
         "php": ">=8.4",
         "nyholm/psr7": "^1.8",
         "thecodingmachine/safe": "^3.5",
-        "tkotosz/turnout": "^0.6"
+        "tkotosz/turnout": "^0.7"
     },
     "require-dev": {
         "behat/behat": "^4.1",
