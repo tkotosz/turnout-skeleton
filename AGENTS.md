@@ -39,7 +39,8 @@ See `README.md` for how it is laid out, run and checked.
     shared contexts for steps more than one feature uses, the last use case's result in
     `LastResult`, every context listed in `behat.php`; no base contexts; contexts take services as
     typed step or constructor parameters (Behat autowires them; no container lookups in steps),
-    check with `webmozart/assert`;
+    check with `webmozart/assert`; `ExampleContext` (hooks only) labels the example runs
+    `TURNOUT_EXAMPLES=1 vendor/bin/behat` keeps in `var/examples/` (README "Example runs");
   - unit tests (`tests/Unit/`) for a component's edges;
   - a port test for each endpoint and command (`tests/Ports/`): the translation only, the use
     case replaced by a stand-in (`StandIn::giving(...)`, `Pipelines::with([UseCase::class => ...])`):
@@ -75,13 +76,16 @@ Read the application's shape and its runs as text before opening files:
   text; `--no-files` leaves the files out.
 - `vendor/bin/turnout runs`: the runs kept in `var/traces/`, newest first, one line each: when,
   the label, the outcome (a value, which error, or broken) and the stage that broke. `--failed`
-  shows the failed runs only.
+  shows the failed runs only; `--examples` the example runs the tests kept in `var/examples/`
+  (`TURNOUT_EXAMPLES=1 vendor/bin/behat` keeps them): how each use case carries each scenario
+  through, labeled with the scenario's title.
 - `vendor/bin/turnout run <id>`: one run, stage by stage, nested stages indented, each with its
   rail and its time, its values when the run kept them (long ones cut, `--full` for all), and
   where a stage threw, the exception with its file and line.
 - `runs` and `run` take `--traces <folder>` for runs copied from elsewhere (a server's, a CI
   run's).
-- `vendor/bin/turnout view`: the same on boards, in the browser, for a person to look at.
+- `vendor/bin/turnout view`: the same on boards, in the browser, for a person to look at; the
+  example runs apart from the runs that happened.
 
 ## Pitfalls
 

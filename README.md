@@ -114,6 +114,27 @@ Five kinds, each proving one thing, each with its example:
   data provider, for the in-memory adapter and the real one.
 - **End to end, a few on purpose**: one request and one command through the booted kernel.
 
+### Example runs
+
+The application tests run every use case on chosen inputs and a known state. Kept, their runs are
+examples: one for each example of a business rule, replayed in the viewer on the board of the use
+case they ran, labeled with the scenario's title (`Visit › Each visit is counted`; a scenario
+outline's row adds its values: `(name: "r2d2")`). They are kept on demand only, never in a plain
+test run (CI included):
+
+```sh
+TURNOUT_EXAMPLES=1 vendor/bin/behat     # the example runs kept in var/examples/
+vendor/bin/turnout runs --examples      # listed, one line each
+vendor/bin/turnout view                 # replayed on the boards, apart from the runs that happened
+```
+
+`TURNOUT_EXAMPLES` set to anything else than `1` names the folder to keep them in, relative to the
+project unless absolute (`vendor/bin/turnout runs --traces <folder>` lists them). The test
+container's `Traces` keeps them (`tests/services.php`): every run, with its values (test data
+only). `ExampleContext`, a shared context with no steps, empties the folder before the suite, so
+it holds the examples of the last run only, and writes each scenario's title in `CurrentExample`,
+which the `Traces` reads as the runs' label.
+
 The conventions above are checked too (`tests/Architecture/ConventionsTest.php`, run by PHPUnit):
 every use case has its feature and its context, every context is listed in `behat.php`, every
 endpoint is named in `Api` and every command in `Cli`, and each has its port test. A failure names

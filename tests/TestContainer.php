@@ -10,8 +10,8 @@ use Turnout\Kernel;
 /**
  * The application's own container (config/services.php, as the kernel boots it), with
  * tests/services.php laid over it: the in-memory adapters in place of the real ones, and no runs
- * kept. What the application tests (Behat calls `create()` for each scenario, behat.php) and the
- * port tests run on.
+ * kept unless TURNOUT_EXAMPLES asks for the example runs. What the application tests (Behat calls
+ * `create()` for each scenario, behat.php) and the port tests run on.
  */
 final class TestContainer
 {
