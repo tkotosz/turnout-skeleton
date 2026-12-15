@@ -46,7 +46,11 @@ See `README.md` for how it is laid out, run and checked.
   - a contract test for each interface the application tests fake (`tests/Contract/`): the same
     cases for the in-memory and the real adapter, through a data provider;
   - end to end (`tests/EndToEnd/`): a few, through the booted kernel.
-  A behavior is tested at one level only.
+  A behavior is tested at one level only. The conventions are tested too
+  (`tests/Architecture/ConventionsTest.php`, PHPUnit): every use case has its feature and its
+  context, every context is listed in `behat.php`, every endpoint is named in `Api` and every
+  command in `Cli`, and each has its port test; a failure names the file to add or the line to
+  write. A project that drops a convention deletes its test.
 - `composer.lock` is committed. CI (`.github/workflows/ci.yml`) installs from it and audits it
   (`composer audit --locked`), weekly too.
 - Check every change with `vendor/bin/behat --strict`, `vendor/bin/phpunit`,
@@ -58,3 +62,35 @@ See `README.md` for how it is laid out, run and checked.
   --git-diff-base=origin/main --ignore-msi-with-no-mutations`) and on all the code on `main`. An
   escaped mutant is a test missing, or a change nothing can see: then the mutator is left out for
   that code in `infection.json5`, the reason beside it.
+
+## Finding your way
+
+Read the application's shape and its runs as text before opening files:
+
+- `vendor/bin/turnout map`: every route and console command, one block each: its stages with
+  their file and line, a use case's steps inline in brackets (shown once; by name where used
+  again), the errors each stage gives, what answers them, and `⚡` on a stage that may throw.
+  `turnout map <text>` shows only the routes and commands whose name, path or class holds the
+  text; `--no-files` leaves the files out.
+- `vendor/bin/turnout runs`: the runs kept in `var/traces/`, newest first, one line each: when,
+  the label, the outcome (a value, which error, or broken) and the stage that broke. `--failed`
+  shows the failed runs only.
+- `vendor/bin/turnout run <id>`: one run, stage by stage, nested stages indented, each with its
+  rail and its time, its values when the run kept them (long ones cut, `--full` for all), and
+  where a stage threw, the exception with its file and line.
+- `runs` and `run` take `--traces <folder>` for runs copied from elsewhere (a server's, a CI
+  run's).
+- `vendor/bin/turnout view`: the same on boards, in the browser, for a person to look at.
+
+## Pitfalls
+
+Each with what to do instead. Add one when you find it; one fixed in Turnout leaves the list.
+
+- PHPStan reads no `@param` PHPDoc on an arrow function, so a handler typed there loses what the
+  PHPDoc said (`Invalid<InvalidName>` read as `Invalid`). A handler taking `Invalid<X>`, or
+  anything only PHPDoc can say, is a class with a typed `__invoke()`, or a named function.
+- `Pipeline::validateAll()` gives each part's value with its type widened: a part giving a
+  `non-empty-string` arrives as `string`. The step after it takes the wider type, and checks the
+  value again where the narrower one matters (a value object's `from()`).
+- PHPStan's result cache, kept from another PHP version, hides errors. After switching PHP
+  versions, run `vendor/bin/phpstan clear-result-cache` before `vendor/bin/phpstan analyse`.
