@@ -29,12 +29,17 @@ final class ApplicationTest extends TestCase
     protected function setUp(): void
     {
         $this->file = sys_get_temp_dir() . '/visits-' . bin2hex(random_bytes(6)) . '.json';
+        // set as a server sets it: a real variable, which .env never overrides. A kernel booted
+        // earlier in this process (a port test's) recorded .env's variables as its own
+        // (symfony/dotenv's SYMFONY_DOTENV_VARS), and the next boot would put .env's VISITS_FILE
+        // back: that record is dropped, so what is set now counts as the real environment's
+        unset($_SERVER['SYMFONY_DOTENV_VARS'], $_ENV['SYMFONY_DOTENV_VARS']);
         $_SERVER['VISITS_FILE'] = $this->file;
     }
 
     protected function tearDown(): void
     {
-        unset($_SERVER['VISITS_FILE']);
+        unset($_SERVER['VISITS_FILE'], $_ENV['VISITS_FILE']);
         if (is_file($this->file)) {
             unlink($this->file);
         }

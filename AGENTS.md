@@ -53,3 +53,8 @@ See `README.md` for how it is laid out, run and checked.
   `vendor/bin/phpstan analyse` (level max, strict rules, the layers) and `vendor/bin/phpcs`
   (PSR-12, and classes imported with `use`, root-namespace ones too: `use RuntimeException;`, never
   `\RuntimeException`; `vendor/bin/phpcbf` fixes what it reports, long lines are wrapped by hand).
+- Mutation testing: `infection --threads=max` (with pcov or Xdebug), 95% of covered mutants caught
+  (`infection.json5`); CI runs it on a pull request's changed lines (`--git-diff-lines
+  --git-diff-base=origin/main --ignore-msi-with-no-mutations`) and on all the code on `main`. An
+  escaped mutant is a test missing, or a change nothing can see: then the mutator is left out for
+  that code in `infection.json5`, the reason beside it.
