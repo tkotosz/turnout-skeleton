@@ -23,7 +23,7 @@
         "squizlabs/php_codesniffer": "^4.0",
         "thecodingmachine/phpstan-safe-rule": "^1.5",
         "tkotosz/turnout-phpstan": "^0.4",
-        "tkotosz/turnout-viewer": "^0.5",
+        "tkotosz/turnout-viewer": "^0.6",
         "webmozart/assert": "^2.0"
     },
     "autoload": {

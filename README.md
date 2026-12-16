@@ -16,7 +16,7 @@ curl http://127.0.0.1:8000/visits/ada                     # {"name":"ada","visit
 vendor/bin/turnout app:visits ada                         # ada has visited 2 times.
 vendor/bin/turnout view      # http://127.0.0.1:8070: the application drawn, and the runs kept
 vendor/bin/turnout view --editor vscode   # the same, a step's file opening in VS Code (or zed, phpstorm)
-vendor/bin/turnout plan      # http://127.0.0.1:8071: a new pipeline planned on a board, then written as code
+vendor/bin/turnout plan      # http://127.0.0.1:8071: a new pipeline planned on a board, then written as code with its test stubs
 vendor/bin/turnout list      # the framework's tools and the application's console commands
 ```
 
