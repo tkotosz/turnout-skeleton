@@ -19,10 +19,12 @@ vendor/bin/turnout view --editor vscode   # the same, a step's file opening in V
 vendor/bin/turnout list      # the framework's tools and the application's console commands
 ```
 
-`vendor/bin/turnout shell` (Turnout's next release; PsySH, `psy/psysh`, is required for
-development) opens a prompt on the booted application, its services at hand: on its own
-container, `config/services.php` with the development data; with `--services tests/services.php`,
-on the test container's definitions laid over it (the in-memory adapters).
+`vendor/bin/turnout shell` (PsySH, `psy/psysh`, is required for development) opens a prompt on
+the booted application, its services at hand: on its own container, `config/services.php` with
+the development data; with `--services tests/services.php`, on the test container's definitions
+laid over it (the in-memory adapters). `run(Visit::class, new Visitor('ada'))` runs a use case and
+sums its run up. The viewer (`turnout view`) has the same as a scratchpad beside the board: a piece
+of code run in the project, its runs replayed at once.
 
 Where it runs is `APP_ENV`: `.env` (committed) says `dev`; a machine's own settings go in
 `.env.local` (not committed), and a server sets real environment variables, which always win.
@@ -138,6 +140,10 @@ TURNOUT_EXAMPLES=1 vendor/bin/behat     # the example runs kept in var/examples/
 vendor/bin/turnout runs --examples      # listed, one line each
 vendor/bin/turnout view                 # replayed on the boards, apart from the runs that happened
 ```
+
+In the viewer, "Try" puts a scenario together from the steps `features/` uses (or "Try from
+here" on an example run), runs it with Behat on the test container, and replays its runs at once;
+"Copy as scenario" gives it back to paste into a feature.
 
 `TURNOUT_EXAMPLES` set to anything else than `1` names the folder to keep them in, relative to the
 project unless absolute (`vendor/bin/turnout runs --traces <folder>` lists them). The test
