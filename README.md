@@ -14,7 +14,8 @@ vendor/bin/turnout app:visit ada                          # Hello, ada! This is 
 vendor/bin/turnout app:visit ada --steps  # the same, the pipeline's steps shown as they run
 curl http://127.0.0.1:8000/visits/ada                     # {"name":"ada","visits":2}: asking counts nothing
 vendor/bin/turnout app:visits ada                         # ada has visited 2 times.
-vendor/bin/turnout view      # http://127.0.0.1:8070: the application drawn, and the runs kept
+TURNOUT_EXAMPLES=1 vendor/bin/behat     # the tests, their runs kept as examples (var/examples/): see Example runs
+vendor/bin/turnout view      # http://127.0.0.1:8070: the application drawn, the runs kept and the examples
 vendor/bin/turnout view --editor vscode   # the same, a step's file opening in VS Code (or zed, phpstorm)
 vendor/bin/turnout list      # the framework's tools and the application's console commands
 ```
