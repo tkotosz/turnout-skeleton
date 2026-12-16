@@ -24,8 +24,7 @@ vendor/bin/turnout list      # the framework's tools and the application's conso
 the booted application, its services at hand: on its own container, `config/services.php` with
 the development data; with `--services tests/services.php`, on the test container's definitions
 laid over it (the in-memory adapters). `run(Visit::class, new Visitor('ada'))` runs a use case and
-sums its run up. The viewer (`turnout view`) has the same as a scratchpad beside the board: a piece
-of code run in the project, its runs replayed at once.
+sums its run up.
 
 Where it runs is `APP_ENV`: `.env` (committed) says `dev`; a machine's own settings go in
 `.env.local` (not committed), and a server sets real environment variables, which always win.
