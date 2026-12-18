@@ -10,11 +10,22 @@ permissions:
 
 jobs:
   auto-merge:
-    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    if: >-
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.base_ref == 'main'
     runs-on: ubuntu-latest
     steps:
-      - name: Merge once the required checks pass
-        run: gh pr merge --auto --merge "$PR_URL"
+      - name: Require CI before enabling auto-merge
         env:
-          PR_URL: ${{ github.event.pull_request.html_url }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          # A new repository can have the workflows before it has branch rules.
+          gh api "repos/$GITHUB_REPOSITORY/rules/branches/main" |
+            jq -e 'any(.[]; .type == "required_status_checks" and
+              any(.parameters.required_status_checks[]; .integration_id == 15368))' >/dev/null ||
+            { echo "::error::Set up the required CI checks before auto-merge."; exit 1; }
+          gh pr merge "$PR" --repo "$GITHUB_REPOSITORY" --auto --merge --match-head-commit "$SHA"
