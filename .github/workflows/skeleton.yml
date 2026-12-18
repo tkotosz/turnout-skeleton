@@ -59,10 +59,20 @@ jobs:
         working-directory: my-api
         run: composer audit --locked
 
-      # only the application's own workflow went with it
-      - name: Check what the project got
+      - name: Check that the project keeps CI and Dependabot
         working-directory: my-api
-        run: test "$(ls .github/workflows)" = ci.yml && test ! -e .gitattributes && test -e infection.json5
+        run: |
+          test ! -e .github/workflows/skeleton.yml
+          test ! -e .gitattributes
+          test -e infection.json5
+          mkdir ../archive
+          git -C ../skeleton archive HEAD | tar -x -C ../archive
+          for file in dependabot.yml ci-ruleset.json setup-dependabot.sh \
+              workflows/ci.yml workflows/dependabot-auto-merge.yml workflows/dependabot-checks-failed.yml; do
+            cmp "../skeleton/.github/$file" ".github/$file"
+            cmp "../archive/.github/$file" ".github/$file"
+          done
+          bash -n .github/setup-dependabot.sh
 
       # the scenarios of features/ (behat.php); --strict: an undefined step fails
       - name: Run its application tests

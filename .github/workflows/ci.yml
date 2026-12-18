@@ -88,7 +88,7 @@ jobs:
           infection --threads=max --no-progress --show-mutations
           --git-diff-lines --git-diff-base="origin/$BASE" --ignore-msi-with-no-mutations
 
-      # Everything else (a push to main, the weekly run, by hand) mutates all of src/: what the
+      # Everything else (a push to main, the daily run, by hand) mutates all of src/: what the
       # pull requests' runs miss between them shows up here.
       - name: Run Infection on all the code
         if: github.event_name != 'pull_request'

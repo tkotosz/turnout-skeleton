@@ -214,7 +214,7 @@ they alone cover counts as not covered. On a branch,
 `infection --git-diff-lines --git-diff-base=origin/main --ignore-msi-with-no-mutations` mutates only
 the lines it changes, as CI does for a pull request.
 
-CI (`.github/workflows/ci.yml`) runs them all on every push and pull request, and weekly
+CI (`.github/workflows/ci.yml`) runs them all on every push and pull request, and daily
 (mutation testing on a pull request's changed lines, on all the code on `main`): an
 advisory published after `composer.lock` was written fails the audit (installing from the lock
 resolves nothing, so Composer's own blocking of vulnerable versions doesn't apply). Commit
@@ -223,3 +223,16 @@ resolves nothing, so Composer's own blocking of vulnerable versions doesn't appl
 See Turnout's documentation, starting with "A project", for the kernel, the container, routes,
 responses, tracing and console commands; "Testing an application" explains the five kinds of
 tests this skeleton has an example of.
+
+## Dependency updates on GitHub
+
+After the first push to `main`, let CI run. Check the job names in `.github/ci-ruleset.json`
+against the results. From the new repository, run `bash .github/setup-dependabot.sh` with
+`jq` and the GitHub CLI signed in as a repository administrator. This creates the default
+branch ruleset if needed and verifies required checks, Dependabot alerts, automatic security
+updates and auto-merge. If existing rules are missing checks, update them and run it again.
+
+Dependabot checks Composer daily and GitHub Actions monthly. Security fixes are grouped
+separately. The daily Composer audit can flag advisories before GitHub offers a fix.
+Dependabot pull requests merge when required checks pass. A failed CI run mentions the
+repository owner on the pull request.

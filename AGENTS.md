@@ -54,7 +54,7 @@ See `README.md` for how it is laid out, run and checked.
   command in `Cli`, and each has its port test; a failure names the file to add or the line to
   write. A project that drops a convention deletes its test.
 - `composer.lock` is committed. CI (`.github/workflows/ci.yml`) installs from it and audits it
-  (`composer audit --locked`), weekly too.
+  (`composer audit --locked`), daily too.
 - Check every change with `vendor/bin/behat --strict`, `vendor/bin/phpunit`,
   `vendor/bin/phpstan analyse` (level max, strict rules, the layers) and `vendor/bin/phpcs`
   (PSR-12, and classes imported with `use`, root-namespace ones too: `use RuntimeException;`, never
@@ -99,3 +99,11 @@ Each with what to do instead. Add one when you find it; one fixed in Turnout lea
   value again where the narrower one matters (a value object's `from()`).
 - PHPStan's result cache, kept from another PHP version, hides errors. After switching PHP
   versions, run `vendor/bin/phpstan clear-result-cache` before `vendor/bin/phpstan analyse`.
+
+## GitHub setup
+
+Keep the Dependabot configuration and both Dependabot workflows. After the first push to
+`main`, compare the CI job names with `.github/ci-ruleset.json` and run
+`bash .github/setup-dependabot.sh` as a repository administrator. Keep the required checks
+in sync with CI. Verify that the first Dependabot pull request has auto-merge enabled and
+waits for required checks.
