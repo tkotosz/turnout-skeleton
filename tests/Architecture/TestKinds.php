@@ -6,9 +6,13 @@ namespace App\Tests\Architecture;
 
 use App\Tests\Application\ExampleContext;
 use App\Tests\TestContainer;
+use Closure;
+use DateTimeImmutable;
+use DateTimeZone;
 use PHPat\Selector\Selector;
 use PHPat\Test\Builder\Rule;
 use PHPat\Test\PHPat;
+use RuntimeException;
 use Turnout\Pipelines;
 
 /**
@@ -41,6 +45,12 @@ final class TestKinds
                 // the use cases run as the kernel runs them, their results and domain errors
                 Selector::classname(Pipelines::class),
                 Selector::inNamespace('Turnout\Pipeline'),
+                // PHP's own a step needs: a setup that went wrong, a moment a scenario names, a use
+                // case handed along as a closure
+                Selector::classname(RuntimeException::class),
+                Selector::classname(DateTimeImmutable::class),
+                Selector::classname(DateTimeZone::class),
+                Selector::classname(Closure::class),
             )
             ->because('a business rule is tested on the use cases, in its own words: no way in, no adapter, '
                 . 'no container lookup');
