@@ -51,8 +51,10 @@ See `README.md` for how it is laid out, run and checked.
   A behavior is tested at one level only. The conventions are tested too
   (`tests/Architecture/ConventionsTest.php`, PHPUnit): every use case has its feature and its
   context, every context is listed in `behat.php`, every endpoint is named in `Api` and every
-  command in `Cli`, and each has its port test; a failure names the file to add or the line to
-  write. A project that drops a convention deletes its test. PHPStan checks what each kind of
+  command in `Cli`, and each has its port test; every interface `tests/services.php` fakes has
+  its adapters in a contract test; every feature opens with `Rules:` and uses no word of the ways
+  in or the stores; the ruleset's required checks are the CI jobs. A failure names the file to
+  add or the line to write. A project that drops a convention deletes its test. PHPStan checks what each kind of
   test may use (`tests/Architecture/TestKinds.php`: the contexts an allowlist, no adapter in a
   port test, no base test or context) and a use case's folders (`UseCaseFolders.php`: `Error/`
   holds domain errors, `Data/` readonly classes).
@@ -106,7 +108,7 @@ Each with what to do instead. Add one when you find it; one fixed in Turnout lea
 ## GitHub setup
 
 Keep the Dependabot configuration and both Dependabot workflows. After the first push to
-`main`, compare the CI job names with `.github/ci-ruleset.json` and run
-`bash .github/setup-dependabot.sh` as a repository administrator. Keep the required checks
-in sync with CI. Verify that the first Dependabot pull request has auto-merge enabled and
-waits for required checks.
+`main`, run `bash .github/setup-dependabot.sh` as a repository administrator. `ConventionsTest`
+checks that `.github/ci-ruleset.json` requires exactly the CI jobs; when the jobs change, change
+the ruleset on GitHub too. Verify that the first Dependabot pull request has auto-merge enabled
+and waits for required checks.

@@ -155,8 +155,12 @@ which the `Traces` reads as the runs' label.
 
 The conventions above are checked too (`tests/Architecture/ConventionsTest.php`, run by PHPUnit):
 every use case has its feature and its context, every context is listed in `behat.php`, every
-endpoint is named in `Api` and every command in `Cli`, and each has its port test. A failure names
-the file to add or the line to write. A project that drops a convention deletes its test.
+endpoint is named in `Api` and every command in `Cli`, and each has its port test. Every
+interface `tests/services.php` fakes has its adapters in a contract test. Every feature opens
+with its rules (a `Rules:` line), and no feature uses a word of the ways in or the stores (HTTP,
+status code, database: the list is in the test). The checks `.github/ci-ruleset.json` requires
+are the jobs of `.github/workflows/ci.yml`. A failure names the file to add or the line to
+write. A project that drops a convention deletes its test.
 
 What each kind of test may use is checked by PHPStan (`tests/Architecture/TestKinds.php`, phpat).
 The contexts may use only what is listed: the domain, the use cases, the pipeline's results,
