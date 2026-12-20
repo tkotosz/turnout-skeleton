@@ -22,6 +22,10 @@ See `README.md` for how it is laid out, run and checked.
   (`SomethingBroke` last).
 - Steps are small classes with typed `__invoke()`. A domain error is a value returned, never an
   exception thrown.
+- The domain and the use cases are pure: the clock, chance, the environment and the outside world
+  come through a domain interface an adapter implements. PHPStan refuses PHP's functions that
+  read them there, and superglobals in all of `src/` (spaze/phpstan-disallowed-calls, the list in
+  `phpstan.dist.neon`; a function a layer may call comes off the list on purpose).
 - A value with a rule is a value object (`VisitorName`: a private constructor, `from()` giving the
   value or a domain error, `asString()`, `equals()`); what holds one holds a valid one. Every
   dependency is required: no optional constructor argument with a default object.
@@ -61,7 +65,7 @@ See `README.md` for how it is laid out, run and checked.
 - `composer.lock` is committed. CI (`.github/workflows/ci.yml`) installs from it and audits it
   (`composer audit --locked`), daily too.
 - Check every change with `vendor/bin/behat --strict`, `vendor/bin/phpunit`,
-  `vendor/bin/phpstan analyse` (level max, strict rules, the layers) and `vendor/bin/phpcs`
+  `vendor/bin/phpstan analyse` (level max, strict rules, the layers, disallowed calls) and `vendor/bin/phpcs`
   (PSR-12, and classes imported with `use`, root-namespace ones too: `use RuntimeException;`, never
   `\RuntimeException`; `vendor/bin/phpcbf` fixes what it reports, long lines are wrapped by hand).
 - Mutation testing: `infection --threads=max` (with pcov or Xdebug), 95% of covered mutants caught

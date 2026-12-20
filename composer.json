@@ -20,6 +20,7 @@
         "phpunit/phpunit": "^13.5",
         "psy/psysh": "^0.12.24",
         "slevomat/coding-standard": "^8.32",
+        "spaze/phpstan-disallowed-calls": "^4.15",
         "squizlabs/php_codesniffer": "^4.0",
         "thecodingmachine/phpstan-safe-rule": "^1.5",
         "tkotosz/turnout-phpstan": "^0.4",
