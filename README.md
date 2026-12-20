@@ -86,6 +86,15 @@ domain, the adapters only the domain, and the two ways in not each other. PHPSta
 PHP's own classes included. It checks a use case's folders too (`UseCaseFolders.php`): a class in
 `Error/` is a domain error, one in `Data/` is readonly.
 
+The domain and the use cases are pure: the clock, chance, the environment and the outside world
+come through a domain interface that an adapter implements. phpat sees classes, not functions, so
+PHP's functions that read them (`time()`, `random_int()`, `getenv()`, `file_put_contents()`…) are
+refused in `src/Domain/` and `src/Application/` by
+[spaze/phpstan-disallowed-calls](https://github.com/spaze/phpstan-disallowed-calls), listed in
+`phpstan.dist.neon`. It refuses PHP's superglobals in all of `src/` (the request and the
+`Environment` come through the framework), and its "dangerous" set (`eval()`, `extract()`,
+`var_dump()`…) everywhere.
+
 PHP's functions that fail by returning `false` are called as their `Safe\` versions
 ([thecodingmachine/safe](https://github.com/thecodingmachine/safe)), which throw; PHPStan reports
 one that isn't. An adapter turns Safe's exceptions into what its interface promises
@@ -212,7 +221,7 @@ The port tests use no adapter, and no test or context extends another.
 ```sh
 vendor/bin/behat             # the application tests: features/
 vendor/bin/phpunit           # the unit, port, contract and end-to-end tests, and the conventions
-vendor/bin/phpstan analyse   # level max: Turnout's extension (errors left, routes' parameters), the layers, strict rules
+vendor/bin/phpstan analyse   # level max: Turnout's extension (errors left, routes' parameters), the layers, strict rules, disallowed calls
 vendor/bin/phpcs             # code style (PSR-12, classes imported with use); vendor/bin/phpcbf fixes it
 composer audit --locked      # the locked dependencies against the security advisories
 infection --threads=max      # mutation testing: each small change to src/ caught by a PHPUnit test
