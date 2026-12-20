@@ -5,6 +5,8 @@
 # (tests/Architecture/Layers.php), the use cases' folders (UseCaseFolders.php) and the kinds of
 # tests (TestKinds.php). spaze/phpstan-disallowed-calls reports calls the project doesn't make:
 # its "dangerous" set (eval, extract, var_dump...) everywhere, and the functions listed below.
+# tkotosz/phpstan-extra-rules: value objects compared with equals(), not ===, and no object as a
+# constructor parameter's default (every dependency is required).
 includes:
     - vendor/phpstan/phpstan-deprecation-rules/rules.neon
     - vendor/phpstan/phpstan-phpunit/extension.neon
@@ -18,6 +20,7 @@ includes:
     - vendor/phpat/phpat/extension.neon
     - vendor/spaze/phpstan-disallowed-calls/extension.neon
     - vendor/spaze/phpstan-disallowed-calls/disallowed-dangerous-calls.neon
+    - vendor/tkotosz/phpstan-extra-rules/extension.neon
 
 parameters:
     level: max
