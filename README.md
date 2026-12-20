@@ -104,6 +104,9 @@ failure, PHP's own function stays, the reason said beside it (`CheckName`).
 The container builds every class from its constructor: a parameter typed with a class or an
 interface gets the container's entry for that type, and any other parameter its default value.
 `config/services.php` defines the rest: an interface's class, and a class built from settings.
+Every dependency is required: PHPStan reports a constructor parameter defaulting to a new object,
+and a value object (one with `equals()`) compared with `===` instead of `equals()`
+([tkotosz/phpstan-extra-rules](https://github.com/tkotosz/phpstan-extra-rules)).
 
 ## Testing
 
@@ -221,7 +224,7 @@ The port tests use no adapter, and no test or context extends another.
 ```sh
 vendor/bin/behat             # the application tests: features/
 vendor/bin/phpunit           # the unit, port, contract and end-to-end tests, and the conventions
-vendor/bin/phpstan analyse   # level max: Turnout's extension (errors left, routes' parameters), the layers, strict rules, disallowed calls
+vendor/bin/phpstan analyse   # level max: Turnout's extension (errors left, routes' parameters), the layers, strict rules, disallowed calls, extra rules
 vendor/bin/phpcs             # code style (PSR-12, classes imported with use); vendor/bin/phpcbf fixes it
 composer audit --locked      # the locked dependencies against the security advisories
 infection --threads=max      # mutation testing: each small change to src/ caught by a PHPUnit test

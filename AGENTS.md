@@ -28,7 +28,9 @@ See `README.md` for how it is laid out, run and checked.
   `phpstan.dist.neon`; a function a layer may call comes off the list on purpose).
 - A value with a rule is a value object (`VisitorName`: a private constructor, `from()` giving the
   value or a domain error, `asString()`, `equals()`); what holds one holds a valid one. Every
-  dependency is required: no optional constructor argument with a default object.
+  dependency is required: no optional constructor argument with a default object. PHPStan checks
+  both halves it can (tkotosz/phpstan-extra-rules): an object with `equals()` compared with `===`
+  or `!==`, and a constructor parameter defaulting to `new …`, are reported.
 - PHP's functions that fail by returning `false` are called as their `Safe\` versions
   (`use function Safe\fopen;`); PHPStan reports one that isn't. An adapter catches Safe's
   exceptions and throws what its interface promises. Where `false` is an answer, PHP's own
@@ -65,7 +67,7 @@ See `README.md` for how it is laid out, run and checked.
 - `composer.lock` is committed. CI (`.github/workflows/ci.yml`) installs from it and audits it
   (`composer audit --locked`), daily too.
 - Check every change with `vendor/bin/behat --strict`, `vendor/bin/phpunit`,
-  `vendor/bin/phpstan analyse` (level max, strict rules, the layers, disallowed calls) and `vendor/bin/phpcs`
+  `vendor/bin/phpstan analyse` (level max, strict rules, the layers, disallowed calls, extra rules) and `vendor/bin/phpcs`
   (PSR-12, and classes imported with `use`, root-namespace ones too: `use RuntimeException;`, never
   `\RuntimeException`; `vendor/bin/phpcbf` fixes what it reports, long lines are wrapped by hand).
 - Mutation testing: `infection --threads=max` (with pcov or Xdebug), 95% of covered mutants caught
