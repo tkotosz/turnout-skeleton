@@ -83,7 +83,8 @@ public/index.php          the front controller: boots the project, answers the r
 Dependencies point inward: the domain uses nothing of the others, the application only the
 domain, the adapters only the domain, and the two ways in not each other. PHPStan checks it
 (`tests/Architecture/Layers.php`, phpat): what each inner layer may use is listed, packages and
-PHP's own classes included.
+PHP's own classes included. It checks a use case's folders too (`UseCaseFolders.php`): a class in
+`Error/` is a domain error, one in `Data/` is readonly.
 
 PHP's functions that fail by returning `false` are called as their `Safe\` versions
 ([thecodingmachine/safe](https://github.com/thecodingmachine/safe)), which throw; PHPStan reports
@@ -156,6 +157,12 @@ The conventions above are checked too (`tests/Architecture/ConventionsTest.php`,
 every use case has its feature and its context, every context is listed in `behat.php`, every
 endpoint is named in `Api` and every command in `Cli`, and each has its port test. A failure names
 the file to add or the line to write. A project that drops a convention deletes its test.
+
+What each kind of test may use is checked by PHPStan (`tests/Architecture/TestKinds.php`, phpat).
+The contexts may use only what is listed: the domain, the use cases, the pipeline's results,
+Behat, `webmozart/assert` and the tests' own helpers. So no way in, no adapter, no PHPUnit and no
+container lookup (only `ExampleContext`, whose hook runs before any scenario's container exists).
+The port tests use no adapter, and no test or context extends another.
 
 ## Adding a use case
 
