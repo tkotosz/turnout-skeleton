@@ -52,7 +52,10 @@ See `README.md` for how it is laid out, run and checked.
   (`tests/Architecture/ConventionsTest.php`, PHPUnit): every use case has its feature and its
   context, every context is listed in `behat.php`, every endpoint is named in `Api` and every
   command in `Cli`, and each has its port test; a failure names the file to add or the line to
-  write. A project that drops a convention deletes its test.
+  write. A project that drops a convention deletes its test. PHPStan checks what each kind of
+  test may use (`tests/Architecture/TestKinds.php`: the contexts an allowlist, no adapter in a
+  port test, no base test or context) and a use case's folders (`UseCaseFolders.php`: `Error/`
+  holds domain errors, `Data/` readonly classes).
 - `composer.lock` is committed. CI (`.github/workflows/ci.yml`) installs from it and audits it
   (`composer audit --locked`), daily too.
 - Check every change with `vendor/bin/behat --strict`, `vendor/bin/phpunit`,
