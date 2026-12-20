@@ -10,7 +10,10 @@ use Behat\Config\Config;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
+use ReflectionMethod;
+use ReflectionNamedType;
 use SplFileInfo;
+use Turnout\Pipeline\Pipeline;
 
 use function Safe\file_get_contents;
 use function Safe\glob;
@@ -232,8 +235,9 @@ final class ConventionsTest extends TestCase
     }
 
     /**
-     * The use cases: each folder `src/Application/<UseCase>/` holding `<UseCase>.php`, its pipeline
-     * (a folder without one, shared code, is not a use case).
+     * The use cases: each a class `App\Application\<UseCase>\<UseCase>` whose `__invoke()` gives a
+     * pipeline. Shared code is not one, a class named like its folder included (a service the
+     * folder's use cases share).
      *
      * @return list<string>
      */
@@ -242,12 +246,24 @@ final class ConventionsTest extends TestCase
         $useCases = [];
         foreach (glob(self::ROOT . '/src/Application/*', GLOB_ONLYDIR) as $folder) {
             $name = basename($folder);
-            if (is_file("{$folder}/{$name}.php")) {
+            $class = "App\\Application\\{$name}\\{$name}";
+            if (is_file("{$folder}/{$name}.php") && self::givesAPipeline($class)) {
                 $useCases[] = $name;
             }
         }
 
         return $useCases;
+    }
+
+    /** Whether the class's `__invoke()` gives a pipeline: what makes it a use case. */
+    private static function givesAPipeline(string $class): bool
+    {
+        if (!class_exists($class) || !method_exists($class, '__invoke')) {
+            return false;
+        }
+        $type = new ReflectionMethod($class, '__invoke')->getReturnType();
+
+        return $type instanceof ReflectionNamedType && $type->getName() === Pipeline::class;
     }
 
     /**
