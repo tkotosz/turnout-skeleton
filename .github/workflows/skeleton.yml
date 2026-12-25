@@ -45,6 +45,14 @@ jobs:
         working-directory: skeleton
         run: composer validate --strict
 
+      # what Composer downloads, kept between runs: GitHub refuses downloads when there are too many
+      - name: Keep Composer's downloads
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/composer/files
+          key: composer-${{ github.run_id }}
+          restore-keys: composer-
+
       # a project made from this commit of the skeleton, as an application starts
       - name: Create a project from the skeleton
         # GitHub refuses a download now and then (HTTP 429), so a failed install is tried again;
@@ -113,6 +121,14 @@ jobs:
           php-version: '8.4'
           coverage: none
           tools: composer:v2
+
+      # kept between runs, as above
+      - name: Keep Composer's downloads
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/composer/files
+          key: composer-${{ github.run_id }}
+          restore-keys: composer-
 
       - name: Create a project from the skeleton
         # tried again, as above
