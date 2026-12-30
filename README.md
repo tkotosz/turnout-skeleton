@@ -238,7 +238,7 @@ they alone cover counts as not covered. On a branch,
 the lines it changes, as CI does for a pull request.
 
 CI (`.github/workflows/ci.yml`) runs them all on every push and pull request, and daily
-(mutation testing on a pull request's changed lines, on all the code on `main`): an
+(mutation testing only on a pull request's changed lines): an
 advisory published after `composer.lock` was written fails the audit (installing from the lock
 resolves nothing, so Composer's own blocking of vulnerable versions doesn't apply). Commit
 `composer.lock`: it is what runs in production.
